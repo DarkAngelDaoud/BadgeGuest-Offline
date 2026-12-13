@@ -2726,3 +2726,23 @@ function init() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+
+if (TEST_MODE) {
+  window.__BQ_TEST__ = {
+    get state() { return state; },
+    set state(v) { state = v; },
+    get timerInterval() { return timerInterval; },
+    set timerInterval(v) { timerInterval = v; },
+    get currentCmdKey() { return currentCmdKey; },
+    set currentCmdKey(v) { currentCmdKey = v; },
+    get exportJson() { return exportJson; },
+    set exportJson(v) { exportJson = v; },
+    STORAGE_KEY, I18N_EN, QUESTS, DAILY_MISSIONS, init, defaultState, saveState,
+    renderAll, computeXp, toggleQuest, questById, isDone, tierIndex, renderStatus,
+    normalizeState, startCountdown, timerRunning, togglePause, resetCountdown,
+    dailyIndexFor, completeDaily, compactPrs, weeklyCounts, renderCommand,
+    drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
+    estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
+    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync
+  };
+}
