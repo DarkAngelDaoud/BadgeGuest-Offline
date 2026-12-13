@@ -98,7 +98,13 @@
         <label class="sync-user">Pseudo GitHub
           <input id="sync-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. DarkAngelDaoud" />
         </label>
+        <div class="badge-alert hidden" id="badge-alert" role="status">
+          <span class="badge-alert-icon" aria-hidden="true">🎉</span>
+          <p id="badge-alert-text"></p>
+          <button id="badge-alert-close" type="button" class="link" aria-label="Fermer l'alerte nouveau badge">✕</button>
+        </div>
         <div class="sync-chips" id="sync-chips"></div>
+        <label class="toggle"><input type="checkbox" id="badge-alert-toggle" checked /> 🔔 M'alerter quand la synchro trouve un nouveau badge</label>
         <p class="small error-text hidden" id="sync-error" role="status"></p>
         <p class="small muted">Lecture de tes données publiques, sans mot de passe. C'est une estimation : c'est GitHub qui attribue les badges, parfois avec un délai. YOLO et Galaxy Brain restent à cocher toi-même.</p>
       </section>
@@ -267,6 +273,11 @@
         <label class="button secondary" for="import-file">⬆️ Importer (JSON)<input id="import-file" type="file" accept="application/json,.json" class="sr-only" /></label>
         <button id="reset-all-btn" type="button" class="danger">🗑️ Tout réinitialiser</button>
       </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="backup-toggle" checked /> 🗓️ Sauvegarde automatique chaque semaine</label>
+      </div>
+      <p class="small muted" id="backup-status" aria-live="polite"></p>
+      <p class="small muted">Le fichier arrive dans tes téléchargements. Pour changer de téléphone : copie-le, puis « ⬆️ Importer » sur le nouveau.</p>
     </section>
 
     </div>

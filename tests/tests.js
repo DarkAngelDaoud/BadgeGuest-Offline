@@ -322,6 +322,43 @@ test("Amis suivis : ajout, classement, retrait et limite de 5", async () => {
   }
 });
 
+test("Alerte nouveau badge : la synchro signale les paliers franchis", () => {
+  freshState();
+  const data = (n) => `({ mergedPrs: ${n}, bestStars: 0, bestRepo: "", prs: [], quickdraw: false, coCommits: 0 })`;
+  app(`applySync(${data(20)})`);
+  equal(app("state.lastAlert"), null, "pas d'alerte à la première synchro (rattrapage)");
+  assert($("badge-alert").classList.contains("hidden"), "bandeau caché");
+  app(`applySync(${data(130)})`);
+  equal(app("state.lastAlert.items"), [{ id: "pull_shark", tier: 3 }], "Pull Shark Argent trouvé");
+  assert(!$("badge-alert").classList.contains("hidden"), "bandeau affiché");
+  assert($("badge-alert-text").textContent.includes("Pull Shark Argent"), $("badge-alert-text").textContent);
+  app(`applySync(${data(131)})`);
+  equal(app("state.lastAlert.items[0].tier"), 3, "pas de nouvelle alerte sans nouveau palier");
+  $("badge-alert-close").click();
+  assert($("badge-alert").classList.contains("hidden"), "bandeau fermé");
+  equal(app("newBadges({ quickdraw: 0, yolo: 1 }, { quickdraw: 1, yolo: 1 })"), [{ id: "quickdraw", tier: 1 }], "comparaison");
+  equal(app("normalizeState({ completed: [], badgeAlert: false }).badgeAlert"), false, "réglage gardé");
+});
+
+test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => {
+  freshState();
+  const day = 864e5;
+  equal([app("backupDue(null)"), app(`backupDue(Date.now() - 3 * ${day})`), app(`backupDue(Date.now() - 7 * ${day})`)], [true, false, true], "échéance");
+  app("window.__exports = 0; window.__realExport = exportJson; exportJson = (auto) => { window.__exports++; state.backup.lastAt = Date.now(); renderBackup(); };");
+  try {
+    equal(app("autoBackupIfDue()"), true, "première sauvegarde");
+    equal(app("autoBackupIfDue()"), false, "pas deux fois la même semaine");
+    equal(app(`autoBackupIfDue(Date.now() + 8 * ${day})`), true, "semaine suivante");
+    app("state.backup.auto = false");
+    equal(app(`autoBackupIfDue(Date.now() + 20 * ${day})`), false, "réglage coupé");
+    equal(app("window.__exports"), 2, "nombre de téléchargements");
+    assert($("backup-status").textContent.startsWith("Dernière sauvegarde"), $("backup-status").textContent);
+  } finally {
+    app("exportJson = window.__realExport");
+  }
+  equal(app("normalizeState({ completed: [], backup: { auto: false, lastAt: 'x' } }).backup"), { auto: false, lastAt: null }, "sauvegarde abîmée");
+});
+
 /* ---------- Lancement ---------- */
 async function run() {
   await loadApp();
