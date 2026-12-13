@@ -1252,6 +1252,15 @@ function setupBackup() {
   armAutoBackup();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) armAutoBackup(); });
 }
+function hasUnsafeKeys(o, d = 0) {
+  if (d > 24 || !o || typeof o !== "object") return d > 24;
+  if (Array.isArray(o)) return o.some((x) => hasUnsafeKeys(x, d + 1));
+  for (const k of Object.getOwnPropertyNames(o)) {
+    if (k === "__proto__" || k === "constructor" || k === "prototype") return true;
+    if (hasUnsafeKeys(o[k], d + 1)) return true;
+  }
+  return false;
+}
 
 function importJson(file) {
   if (!file) return;
@@ -1260,7 +1269,7 @@ function importJson(file) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!data || typeof data !== "object" || !Array.isArray(data.completed)) throw new Error("format");
+      if (!data || typeof data !== "object" || Array.isArray(data) || hasUnsafeKeys(data) || !Array.isArray(data.completed)) throw new Error("format");
       delete data.app;
       delete data.exportedAt;
       clearInterval(timerInterval);
