@@ -340,6 +340,25 @@ test("Alerte nouveau badge : la synchro signale les paliers franchis", () => {
   equal(app("normalizeState({ completed: [], badgeAlert: false }).badgeAlert"), false, "réglage gardé");
 });
 
+test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => {
+  freshState();
+  const day = 864e5;
+  equal([app("backupDue(null)"), app(`backupDue(Date.now() - 3 * ${day})`), app(`backupDue(Date.now() - 7 * ${day})`)], [true, false, true], "échéance");
+  app("window.__exports = 0; window.__realExport = exportJson; exportJson = (auto) => { window.__exports++; state.backup.lastAt = Date.now(); renderBackup(); };");
+  try {
+    equal(app("autoBackupIfDue()"), true, "première sauvegarde");
+    equal(app("autoBackupIfDue()"), false, "pas deux fois la même semaine");
+    equal(app(`autoBackupIfDue(Date.now() + 8 * ${day})`), true, "semaine suivante");
+    app("state.backup.auto = false");
+    equal(app(`autoBackupIfDue(Date.now() + 20 * ${day})`), false, "réglage coupé");
+    equal(app("window.__exports"), 2, "nombre de téléchargements");
+    assert($("backup-status").textContent.startsWith("Dernière sauvegarde"), $("backup-status").textContent);
+  } finally {
+    app("exportJson = window.__realExport");
+  }
+  equal(app("normalizeState({ completed: [], backup: { auto: false, lastAt: 'x' } }).backup"), { auto: false, lastAt: null }, "sauvegarde abîmée");
+});
+
 /* ---------- Lancement ---------- */
 async function run() {
   await loadApp();

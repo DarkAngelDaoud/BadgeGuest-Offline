@@ -5,6 +5,16 @@
 "use strict";
 
 const I18N_EN = {
+  "💾 Sauvegarde automatique de la semaine": "💾 Weekly automatic backup",
+  "💾 Sauvegarde de la semaine téléchargée : garde-la au chaud !": "💾 This week's backup downloaded: keep it safe!",
+  "Aucune sauvegarde pour l'instant : la première se fera à ton prochain geste dans l'appli.": "No backup yet: the first one will happen on your next tap in the app.",
+  "Aucune sauvegarde pour l'instant.": "No backup yet.",
+  "Dernière sauvegarde : {date}": "Last backup: {date}",
+  " • prochaine vers le {date}": " • next around {date}",
+  "💾 Sauvegarde automatique chaque semaine activée": "💾 Weekly automatic backup on",
+  "Sauvegarde automatique coupée": "Automatic backup off",
+  "🗓️ Sauvegarde automatique chaque semaine": "🗓️ Automatic backup every week",
+  "Le fichier arrive dans tes téléchargements. Pour changer de téléphone : copie-le, puis « ⬆️ Importer » sur le nouveau.": "The file lands in your downloads. To switch phones: copy it, then “⬆️ Import” on the new one.",
   "🏅 {n} nouveaux badges !": "🏅 {n} new badges!",
   "🏅 Nouveau badge : {name} !": "🏅 New badge: {name}!",
   "Trouvé par la synchro GitHub : {names}. Va voir ton profil !": "Found by the GitHub sync: {names}. Go check your profile!",

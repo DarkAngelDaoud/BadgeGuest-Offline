@@ -151,6 +151,7 @@ function defaultState() {
     sync: null,  // { at, user, data, error } dernière synchro GitHub
     badgeAlert: true, // alerte (notification, son, vibration) quand la synchro trouve un nouveau badge
     lastAlert: null,  // { at, items: [{ id, tier }] } dernier nouveau badge trouvé par la synchro
+    backup: { auto: true, lastAt: null }, // sauvegarde automatique chaque semaine (fichier JSON)
     friends: [], // [{ user, data, at, error }] amis suivis (5 max)
     timer: null // { endAt, pausedLeft, total, label }
   };
@@ -189,6 +190,8 @@ function normalizeState(raw) {
   if (!s.daily || typeof s.daily !== "object" || !Number.isInteger(s.daily.idx)) s.daily = null;
   s.wakeLock = s.wakeLock !== false;
   s.badgeAlert = s.badgeAlert !== false;
+  const bk = s.backup && typeof s.backup === "object" ? s.backup : {};
+  s.backup = { auto: bk.auto !== false, lastAt: Number(bk.lastAt) > 0 ? Number(bk.lastAt) : null };
   s.lastAlert = s.lastAlert && typeof s.lastAlert === "object" && Array.isArray(s.lastAlert.items)
     ? { at: Number(s.lastAlert.at) || 0, items: s.lastAlert.items.filter((it) => it && questById(it.id)).slice(0, 7).map((it) => ({ id: it.id, tier: Math.max(0, Math.floor(Number(it.tier) || 0)) })), seen: !!s.lastAlert.seen }
     : null;
@@ -1184,7 +1187,8 @@ function setupGitHelper() {
 }
 
 /* ---------- Export / import ---------- */
-function exportJson() {
+function exportJson(auto = false) {
+  state.backup.lastAt = Date.now();
   const data = JSON.stringify(Object.assign({ app: "BadgeQuest Offline", exportedAt: new Date().toISOString() }, state), null, 2);
   const blob = new Blob([data], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -1195,10 +1199,58 @@ function exportJson() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  addLog(T("💾 Progression exportée"));
+  addLog(auto ? T("💾 Sauvegarde automatique de la semaine") : T("💾 Progression exportée"));
   saveState();
   renderLog();
-  toast(T("💾 Sauvegarde téléchargée"));
+  renderBackup();
+  toast(auto ? T("💾 Sauvegarde de la semaine téléchargée : garde-la au chaud !") : T("💾 Sauvegarde téléchargée"));
+}
+
+/* ---------- Sauvegarde automatique chaque semaine ----------
+   Le navigateur ne peut pas écrire un fichier tout seul : on télécharge la sauvegarde
+   au premier geste (toucher, clic, touche) quand la dernière a 7 jours ou plus. */
+const BACKUP_EVERY_MS = 7 * 24 * 60 * 60 * 1000;
+let backupArmed = false;
+
+const backupDue = (lastAt, now = Date.now()) => !lastAt || now - lastAt >= BACKUP_EVERY_MS;
+
+function autoBackupIfDue(now = Date.now()) {
+  if (!state.backup.auto || !backupDue(state.backup.lastAt, now)) return false;
+  exportJson(true);
+  return true;
+}
+
+function armAutoBackup() {
+  if (backupArmed || TEST_MODE || !state.backup.auto || !backupDue(state.backup.lastAt)) return;
+  backupArmed = true;
+  const run = () => {
+    ["pointerdown", "keydown"].forEach((ev) => document.removeEventListener(ev, run, true));
+    backupArmed = false;
+    setTimeout(() => autoBackupIfDue(), 300);
+  };
+  ["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, run, true));
+}
+
+function renderBackup() {
+  const b = state.backup;
+  $("backup-toggle").checked = b.auto;
+  const el = $("backup-status");
+  const day = (ms) => formatDay(new Date(ms).toISOString());
+  if (!b.lastAt) el.textContent = b.auto ? T("Aucune sauvegarde pour l'instant : la première se fera à ton prochain geste dans l'appli.") : T("Aucune sauvegarde pour l'instant.");
+  else el.textContent = T("Dernière sauvegarde : {date}", { date: day(b.lastAt) }) + (b.auto ? T(" • prochaine vers le {date}", { date: day(b.lastAt + BACKUP_EVERY_MS) }) : "");
+}
+
+function setupBackup() {
+  $("backup-toggle").addEventListener("change", (e) => {
+    state.backup.auto = e.target.checked;
+    saveState();
+    renderBackup();
+    toast(state.backup.auto ? T("💾 Sauvegarde automatique chaque semaine activée") : T("Sauvegarde automatique coupée"));
+    armAutoBackup();
+  });
+  renderBackup();
+  armAutoBackup();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) armAutoBackup(); });
 }
 
 function importJson(file) {
@@ -2609,6 +2661,7 @@ function renderAll() {
   renderCommand();
   $("sync-user").value = state.user || "";
   $("badge-alert-toggle").checked = state.badgeAlert;
+  renderBackup();
   renderSync();
   renderBadgeAlert();
 }
@@ -2628,7 +2681,7 @@ function init() {
   });
   $("test-alert-btn").addEventListener("click", testAlert);
   if (!("wakeLock" in navigator)) $("wakelock-row").classList.add("hidden");
-  $("export-btn").addEventListener("click", exportJson);
+  $("export-btn").addEventListener("click", () => exportJson());
   $("import-file").addEventListener("change", (e) => { importJson(e.target.files[0]); e.target.value = ""; });
   $("reset-all-btn").addEventListener("click", resetAll);
   document.addEventListener("pointerdown", unlockAudio, { once: true });
@@ -2647,6 +2700,7 @@ function init() {
   setupHistory();
   setupDaily();
   setupShare();
+  setupBackup();
   setupProfile();
   setupFriends();
   setupLang();
