@@ -358,6 +358,31 @@ test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => 
   }
   equal(t.normalizeState({ completed: [], backup: { auto: false, lastAt: 'x' } }).backup, { auto: false, lastAt: null }, "sauvegarde abîmée");
 });
+test("Prévision Pull Shark : rythme et date estimée vers le prochain palier", () => {
+  freshState();
+  const a = t.estimatePullShark([], 10);
+  equal(a.pace, 0, "rythme nul sans PR");
+  equal(a.weeks, null, "pas de date sans rythme");
+  equal(a.target, 16, "palier Bronze");
+  equal(a.remaining, 6, "6 PR restantes");
+
+  const now = new Date("2026-12-16T12:00:00Z");
+  const prs = Array.from({ length: 16 }, (_, i) => ({
+    at: new Date(now.getTime() - (i * 3 + 1) * 864e5).toISOString()
+  }));
+  const b = t.estimatePullShark(prs, 100, now);
+  equal(b.target, 128, "palier Argent");
+  equal(b.tierName, "Argent (128 PR)", "nom du palier Argent");
+  equal(b.pace, 2, "rythme de 2 PR/sem.");
+  equal(b.weeks, 14, "14 semaines restantes");
+
+  const c = t.estimatePullShark([], 1200);
+  equal(c.done, true, "Or atteint");
+
+  t.state.data = { mergedPrs: 100, recentPrs: prs, prs };
+  t.renderChart();
+  assert($("pr-forecast").textContent.includes("Pull Shark"), "prévision affichée dans #pr-forecast");
+});
 
 /* ---------- Lancement ---------- */
 async function run() {
