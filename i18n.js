@@ -351,7 +351,14 @@ const I18N_EN = {
   "🖼️ Image téléchargée": "🖼️ Image downloaded",
   "🗂️ Mes pull requests": "🗂️ My pull requests",
   "🗑️ Tout réinitialiser": "🗑️ Reset everything",
-  "🧰 Générateur de commandes Git": "🧰 Git command generator"
+  "🧰 Générateur de commandes Git": "🧰 Git command generator",
+  "Début (2 PR)": "Starter (2 PRs)",
+"Bronze (16 PR)": "Bronze (16 PRs)",
+  "Argent (128 PR)": "Silver (128 PRs)",
+  "Or (1024 PR)": "Gold (1024 PRs)",
+  "🦈 Pull Shark Or atteint ({n} PR) !": "🦈 Pull Shark Gold reached ({n} PRs)!",
+  "🦈 Prochain palier Pull Shark ({tier}) : encore {r} PR. Fusionne au moins 1 PR pour estimer la date.": "🦈 Next Pull Shark tier ({tier}): {r} PRs to go. Merge at least 1 PR to estimate the date.",
+  "🦈 Cap Pull Shark {tier} : ~{w} sem. (vers le {d}, rythme {p} PR/sem.)": "🦈 Pull Shark {tier} ETA: ~{w} wk (around {d}, pace {p} PR/wk)" 
 };
 
 let LANG = "fr";
