@@ -1840,6 +1840,27 @@ function weeklyCounts(prs, now = new Date()) {
 
 const shortDay = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 
+const PULL_SHARK_TIERS = [
+  { target: 2, name: "Début (2 PR)" },
+  { target: 16, name: "Bronze (16 PR)" },
+  { target: 128, name: "Argent (128 PR)" },
+  { target: 1024, name: "Or (1024 PR)" }
+];
+
+function estimatePullShark(prs, currentTotal, now = new Date()) {
+  const total = Math.max(0, Math.floor(Number(currentTotal) || 0));
+  const next = PULL_SHARK_TIERS.find((x) => total < x.target);
+  if (!next) return { done: true, pace: 0, target: 1024, tierName: "Or (1024 PR)", remaining: 0, weeks: 0, date: null };
+  const weeks = weeklyCounts(prs, now);
+  const recent = weeks.reduce((a, w) => a + w.count, 0);
+  const pace = recent / CHART_WEEKS;
+  const remaining = next.target - total;
+  if (pace <= 0) return { done: false, pace: 0, target: next.target, tierName: next.name, remaining, weeks: null, date: null };
+  const weeksNeeded = Math.ceil(remaining / pace);
+  const date = new Date(now.getTime() + weeksNeeded * 7 * 864e5);
+  return { done: false, pace: Math.round(pace * 10) / 10, target: next.target, tierName: next.name, remaining, weeks: weeksNeeded, date };
+      }
+
 function renderChart() {
   const box = $("pr-chart");
   const summary = $("chart-summary");
@@ -1847,7 +1868,7 @@ function renderChart() {
   const s = state.sync || {};
   const prs = s.data && Array.isArray(s.data.prs) ? s.data.prs : null;
   $("chart-wrap").classList.toggle("hidden", !prs || !prs.length);
-  if (!prs || !prs.length) { box.innerHTML = ""; return; }
+  if (!prs || !prs.length) { box.innerHTML = ""; $("pr-forecast").textContent = ""; return; }
 
   const weeks = weeklyCounts(prs);
   const max = Math.max(1, ...weeks.map((w) => w.count));
@@ -1913,6 +1934,16 @@ function renderChart() {
   // Tableau équivalent (lecteurs d'écran)
   table.innerHTML = `<caption>${T("PR fusionnées par semaine")}</caption><tr><th scope="col">${T("Semaine du")}</th><th scope="col">${T("PR fusionnées")}</th></tr>` +
     weeks.map((w) => `<tr><td>${shortDay(w.start)}</td><td>${w.count}</td></tr>`).join("");
+  const totalPrs = s.data && s.data.mergedPrs != null ? s.data.mergedPrs : prs.length;
+  const est = estimatePullShark(prs, totalPrs);
+  if (est.done) {
+    $("pr-forecast").textContent = T("🦈 Pull Shark Or atteint ({n} PR) !", { n: totalPrs });
+  } else if (!est.weeks) {
+    $("pr-forecast").textContent = T("🦈 Prochain palier Pull Shark ({tier}) : encore {r} PR. Fusionne au moins 1 PR pour estimer la date.", { tier: T(est.tierName), r: est.remaining });
+  } else {
+    const dateStr = est.date.toLocaleDateString(LANG === "en" ? "en-US" : "fr-FR", { day: "numeric", month: "short", year: "numeric" });
+    $("pr-forecast").textContent = T("🦈 Cap Pull Shark {tier} : ~{w} sem. (vers le {d}, rythme {p} PR/sem.)", { tier: T(est.tierName), w: est.weeks, d: dateStr, p: est.pace });
+                                                                }
 }
 
 /* Nombre d'étoiles du projet, d'après la dernière synchro. */
@@ -2743,6 +2774,6 @@ if (TEST_MODE) {
     dailyIndexFor, completeDaily, compactPrs, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
-    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync
+    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync, estimatePullShark
   };
 }
