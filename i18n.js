@@ -5,6 +5,13 @@
 "use strict";
 
 const I18N_EN = {
+  "📴 Hors ligne : la synchro se lancera toute seule au retour d'Internet.": "📴 Offline: the sync will start on its own when you're back online.",
+  "📴 Connexion perdue : l'appli continue de marcher hors ligne.": "📴 Connection lost: the app keeps working offline.",
+  "🌐 De retour en ligne": "🌐 Back online",
+  "🌐 De retour en ligne : synchro relancée": "🌐 Back online: sync restarted",
+  "📴 Hors ligne : la synchro attend Internet et se relancera toute seule. Ta progression reste enregistrée ici.": "📴 Offline: the sync is waiting for the internet and will restart on its own. Your progress stays saved here.",
+  "📴 Hors ligne : tout marche sur cet appareil. La synchro GitHub reprendra avec Internet.": "📴 Offline: everything works on this device. The GitHub sync will resume once you're online.",
+  "📴 En attente d'Internet": "📴 Waiting for the internet",
   "🏆 Pull Shark Or atteint : le palier maximum !": "🏆 Pull Shark Gold reached: the top tier!",
   "📈 {name} ({target} PR) : encore {n} PR": "📈 {name} ({target} PRs): {n} PRs to go",
   ". Fusionne une PR pour lancer la prévision.": ". Merge a PR to start the forecast.",
