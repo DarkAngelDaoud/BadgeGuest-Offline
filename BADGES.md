@@ -65,7 +65,7 @@ Au premier push, GitHub demande de te connecter (fenêtre du navigateur ou jeton
 3. **Create pull request**, sans relecteur.
 4. **Merge pull request** > **Confirm merge**. Tu viens de faire YOLO et ta 1re PR pour Pull Shark.
 5. Bouton **« 4. Après merge »** pour revenir sur `main` à jour.
-6. Recommence avec une **2e** vraie amélioration (change le nom de branche) pour le palier bronze de Pull Shark.
+6. Recommence avec une **2e** vraie amélioration (change le nom de branche) pour le premier palier de Pull Shark (le bronze, x2, arrive à 16).
 
 🔔 **Alerte :** la PR doit être **fusionnée** (violet « Merged »), pas seulement fermée.
 
@@ -88,7 +88,8 @@ Co-authored-by: Prénom Nom <email@exemple.com>
 ## Étape 5 · Les badges qui dépendent des autres
 
 - **Galaxy Brain :** réponds sérieusement à des questions dans l'onglet Discussions (catégorie Q&A) de dépôts publics. C'est l'auteur de la question qui accepte ta réponse.
-  - Où chercher : la [Communauté GitHub](https://github.com/orgs/community/discussions), ou la [recherche des Discussions sans réponse](https://github.com/search?q=is%3Aopen+is%3Aunanswered&type=discussions&s=created&o=desc) (ajoute un mot-clé que tu connais : `git`, `css`, `javascript`…). Ces liens sont aussi dans l'appli, dans le parcours Galaxy Brain.
+  - Où chercher : les Discussions de projets que tu utilises, ou la [recherche des Discussions sans réponse](https://github.com/search?q=is%3Aopen+is%3Aunanswered+-org%3Acommunity&type=discussions&s=created&o=desc) (ajoute un mot-clé que tu connais : `git`, `css`, `javascript`…). Ces liens sont aussi dans l'appli, dans le parcours Galaxy Brain.
+  - Attention : d'après plusieurs utilisateurs, les réponses acceptées sur le forum [Communauté GitHub](https://github.com/orgs/community/discussions) ne comptent plus pour ce badge. Y aider reste utile, mais vise d'autres dépôts pour Galaxy Brain.
   - Bonne réponse = question lue en entier, solution testée, étapes claires, lien vers la doc officielle, et tu reviens voir si la personne a encore besoin d'aide.
 - **Starstruck :** soigne le README, active GitHub Pages pour une démo en ligne, partage le projet là où il est utile. Pas d'échange d'étoiles.
 - **Public Sponsor :** facultatif et payant. Parraine un projet que tu utilises vraiment, en laissant le parrainage public.
@@ -110,4 +111,4 @@ Vérifie dans cet ordre :
 4. **Dépôt public :** les actions dans un dépôt privé ne comptent pas pour la plupart des badges (sauf si *Private contributions* est activé, et encore, pas toujours).
 5. **PR réellement fusionnée** (étiquette violette « Merged »), et fusionnée dans la branche par défaut.
 6. **Quickdraw :** l'issue a-t-elle bien été fermée en moins de 5 min après sa **création** ?
-7. **Pair Extraordinaire :** l'e-mail du co-auteur doit être lié à **son** compte GitHub, et le format exact est `Co-authored-by: Nom <email>`.
+7. **Pair Extraordinaire :** l'e-mail du co-auteur doit être lié à **son** compte GitHub, et le format exact est `Co-authored-by: Nom <email>`. Un assistant IA indiqué comme co-auteur n'a pas débloqué le badge sur notre compte, malgré des dizaines de PR : il faut une vraie personne.

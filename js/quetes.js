@@ -377,7 +377,7 @@ const GALAXY_TOPICS = [
   { label: "Python", q: "python" },
   { label: "GitHub Actions", q: "github actions" }
 ];
-const discussionSearch = (q) => `https://github.com/search?q=${encodeURIComponent(`is:open is:unanswered ${q}`)}&type=discussions&s=created&o=desc`;
+const discussionSearch = (q) => `https://github.com/search?q=${encodeURIComponent(`is:open is:unanswered -org:community ${q}`)}&type=discussions&s=created&o=desc`;
 
 function galaxyGuide() {
   const box = document.createElement("div");
@@ -391,7 +391,7 @@ function galaxyGuide() {
   links.className = "galaxy-links";
   const community = document.createElement("a");
   community.href = "https://github.com/orgs/community/discussions";
-  community.textContent = T("🌍 Communauté GitHub (toutes les questions)");
+  community.textContent = T("🌍 Communauté GitHub (ne compterait plus pour le badge)");
   links.appendChild(community);
   GALAXY_TOPICS.forEach((t) => {
     const a = document.createElement("a");
