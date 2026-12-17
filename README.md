@@ -71,7 +71,7 @@ index.html          interface
 style.css           thème coloré clair/sombre responsive (1 colonne sur mobile, 2 sur PC)
 i18n.js             traduction anglaise (texte français → texte anglais)
 badges.js           logos SVG des badges
-app.js              logique (quêtes, chrono, XP, Git, sauvegarde)
+js/                 logique, découpée en 13 petits fichiers (voir js/README.md)
 manifest.json       description de l'application installable
 sw.js               service worker (cache hors ligne)
 icons/              icônes de l'application
