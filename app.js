@@ -1521,6 +1521,12 @@ const PROJECT_REPO = "DarkAngelDaoud/badgequest-offline";
 const SYNC_COOLDOWN_MS = 60 * 1000;          // pas plus d'une synchro manuelle par minute
 const AUTO_SYNC_AFTER_MS = 15 * 60 * 1000;   // synchro auto à l'ouverture si la dernière a plus de 15 min
 let syncing = false;
+let netOnline = navigator.onLine !== false; // mis à jour par les événements online / offline
+let syncPending = false;                    // une synchro attend le retour d'Internet
+let offlineRetry = { timer: null, count: 0 };
+const RESUME_DELAY_MS = TEST_MODE ? 50 : 1500;   // laisse la connexion se stabiliser
+const OFFLINE_RETRY_MS = [30, 90, 300].map((s) => s * 1000); // GitHub injoignable alors qu'on se croit en ligne
+const isOnline = () => netOnline;
 
 class SyncError extends Error {
   constructor(message, kind) { super(message); this.kind = kind; }
@@ -1741,8 +1747,10 @@ async function syncGithub(manual = false) {
     }
     return;
   }
-  if (!navigator.onLine) {
-    if (manual) toast(T("Hors ligne : la synchro reprendra avec Internet."), true);
+  if (!isOnline()) {
+    syncPending = true;
+    if (manual) toast(T("📴 Hors ligne : la synchro se lancera toute seule au retour d'Internet."));
+    renderSync();
     return;
   }
   const last = state.sync && state.sync.at;
@@ -1755,16 +1763,58 @@ async function syncGithub(manual = false) {
   try {
     const data = await fetchGithubStats(user);
     applySync(data);
+    syncPending = false;
+    clearTimeout(offlineRetry.timer);
+    offlineRetry = { timer: null, count: 0 };
     if (manual) toast(T("🔄 Synchronisé avec GitHub"));
   } catch (e) {
     const msg = e instanceof SyncError ? e.message : T("La synchro a échoué. Réessaie plus tard.");
     state.sync = Object.assign({}, state.sync || {}, { error: msg, errorAt: Date.now() });
     saveState();
+    if (e.kind === "offline") scheduleOfflineRetry();
     if (manual) toast(msg, true);
   } finally {
     syncing = false;
     renderSync();
   }
+}
+
+/* GitHub injoignable : on note la synchro en attente et on réessaie un peu plus tard (3 fois). */
+function scheduleOfflineRetry() {
+  syncPending = true;
+  clearTimeout(offlineRetry.timer);
+  if (offlineRetry.count >= OFFLINE_RETRY_MS.length || !isOnline()) return; // le retour d'Internet prendra le relais
+  const wait = OFFLINE_RETRY_MS[offlineRetry.count++];
+  offlineRetry.timer = setTimeout(() => syncGithub(false), wait);
+}
+
+function setOnline(on) {
+  const was = netOnline;
+  netOnline = on;
+  document.documentElement.classList.toggle("is-offline", !on);
+  renderOffline();
+  renderSync();
+  if (!on && was) {
+    announce(T("📴 Connexion perdue : l'appli continue de marcher hors ligne."));
+    return;
+  }
+  if (on && !was) {
+    const last = state.sync && state.sync.at;
+    const stale = !last || Date.now() - last > AUTO_SYNC_AFTER_MS;
+    if (!(syncPending || stale) || !slug(state.user)) { toast(T("🌐 De retour en ligne")); return; }
+    offlineRetry = { timer: null, count: 0 };
+    toast(T("🌐 De retour en ligne : synchro relancée"));
+    setTimeout(() => { if (isOnline()) syncGithub(false); }, RESUME_DELAY_MS);
+  }
+}
+
+function renderOffline() {
+  const el = $("offline-note");
+  el.classList.toggle("hidden", isOnline());
+  if (isOnline()) return;
+  el.textContent = syncPending
+    ? T("📴 Hors ligne : la synchro attend Internet et se relancera toute seule. Ta progression reste enregistrée ici.")
+    : T("📴 Hors ligne : tout marche sur cet appareil. La synchro GitHub reprendra avec Internet.");
 }
 
 function renderSync() {
@@ -1773,7 +1823,8 @@ function renderSync() {
   const btn = $("sync-btn");
   btn.disabled = syncing;
   btn.setAttribute("aria-busy", String(syncing));
-  btn.textContent = syncing ? T("⏳ Synchronisation…") : T("🔄 Synchroniser");
+  btn.textContent = syncing ? T("⏳ Synchronisation…") : !isOnline() ? T("📴 En attente d'Internet") : T("🔄 Synchroniser");
+  renderOffline();
   const status = $("sync-status");
   if (s.at) {
     const dt = new Date(s.at);
@@ -2098,7 +2149,9 @@ function setupSync() {
     saveState();
     renderBadgeAlert();
   });
-  window.addEventListener("online", () => syncGithub(false));
+  window.addEventListener("online", () => setOnline(true));
+  window.addEventListener("offline", () => setOnline(false));
+  if (!isOnline()) setOnline(false);
   const last = state.sync && state.sync.at;
   if (!TEST_MODE && (!last || Date.now() - last > AUTO_SYNC_AFTER_MS)) setTimeout(() => syncGithub(false), 800);
 }
@@ -2788,6 +2841,7 @@ if (TEST_MODE) {
     dailyIndexFor, completeDaily, compactPrs, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
-    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync, forecastPullShark
+    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync, forecastPullShark, syncGithub, isOnline,
+    get syncPending() { return syncPending; }
   };
 }

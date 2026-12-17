@@ -1038,6 +1038,11 @@ footer { padding: 8px 0 0; }
   background: color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .sync-chip strong { color: var(--text); }
+.offline-note {
+  margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
+  border-left: 4px solid #f59e0b;
+  background: color-mix(in srgb, #f59e0b 14%, transparent);
+}
 .forecast {
   margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; font-weight: 600; font-size: 0.9rem;
   border-left: 4px solid #38bdf8;

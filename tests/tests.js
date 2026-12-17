@@ -375,6 +375,32 @@ test("Prévision : date estimée pour Pull Shark Argent", () => {
   assert($("forecast").textContent.includes("Pull Shark Argent (128 PR)"), $("forecast").textContent);
 });
 
+test("Hors ligne : message clair, synchro en attente puis relancée au retour d'Internet", async () => {
+  freshState();
+  w.dispatchEvent(new w.Event("offline"));
+  assert(!t.isOnline(), "devrait se savoir hors ligne");
+  await t.syncGithub(true);
+  assert(t.syncPending, "synchro mise en attente");
+  assert(!$("offline-note").classList.contains("hidden"), "message hors ligne affiché");
+  assert($("offline-note").textContent.includes("se relancera toute seule"), $("offline-note").textContent);
+  assert($("sync-btn").textContent.includes("En attente d'Internet"), $("sync-btn").textContent);
+  const realFetch = w.fetch;
+  w.fetch = async (url) => {
+    const body = /\/users\/[^/]+\/repos/.test(url) ? [] : { total_count: 5, items: [], stargazers_count: 1 };
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
+  };
+  try {
+    w.dispatchEvent(new w.Event("online"));
+    await sleep(400);
+    assert(t.isOnline(), "de retour en ligne");
+    assert(!t.syncPending, "plus rien en attente");
+    equal(t.state.sync.data.mergedPrs, 5, "synchro faite automatiquement");
+    assert($("offline-note").classList.contains("hidden"), "message caché");
+  } finally {
+    w.fetch = realFetch;
+  }
+});
+
 /* ---------- Lancement ---------- */
 async function run() {
   await loadApp();
