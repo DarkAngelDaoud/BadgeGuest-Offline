@@ -97,7 +97,7 @@ const I18N_EN = {
   "V": "F",
   "🧭 Où trouver des questions auxquelles répondre": "🧭 Where to find questions to answer",
   "Ces liens ouvrent les Discussions GitHub encore sans réponse, les plus récentes d'abord. Choisis un sujet que tu connais.": "These links open GitHub Discussions that still have no answer, newest first. Pick a topic you know.",
-  "🌍 Communauté GitHub (toutes les questions)": "🌍 GitHub Community (all questions)",
+  "🌍 Communauté GitHub (ne compterait plus pour le badge)": "🌍 GitHub Community (reportedly no longer counts for the badge)",
   "Lis toute la question et teste ta réponse avant de l'envoyer.": "Read the whole question and test your answer before posting it.",
   "Donne la solution étape par étape, avec un petit exemple de code si besoin.": "Give the solution step by step, with a small code example if needed.",
   "Cite la documentation officielle quand tu peux.": "Quote the official documentation when you can.",

@@ -52,8 +52,8 @@ const QUESTS = [
   {
     id: "pull_shark", title: "Pull Shark", xp: 150, kind: "solo",
     tiers: [2, 16, 128, 1024], unit: "PR fusionnées",
-    en: {"desc": "Get 2 pull requests merged (bronze tier; 16, 128, 1024 for the next ones).", "unit": "merged PRs", "steps": ["Use “2. Branch + PR” in the generator below.", "On GitHub, click “Compare & pull request”, then “Create pull request”.", "Click “Merge pull request” then “Confirm merge”.", "Run “4. After merge”, then start again with a 2nd real improvement."], "warn": "Each PR must bring a real change. Empty PRs in a loop can be seen as spam."},
-    desc: "Faire fusionner 2 pull requests (palier bronze ; 16, 128, 1024 pour les suivants).",
+    en: {"desc": "Get 2 pull requests merged (first tier; 16, 128, 1024 for the next ones).", "unit": "merged PRs", "steps": ["Use “2. Branch + PR” in the generator below.", "On GitHub, click “Compare & pull request”, then “Create pull request”.", "Click “Merge pull request” then “Confirm merge”.", "Run “4. After merge”, then start again with a 2nd real improvement."], "warn": "Each PR must bring a real change. Empty PRs in a loop can be seen as spam."},
+    desc: "Faire fusionner 2 pull requests (premier palier ; 16, 128, 1024 pour les suivants).",
     steps: [
       "Utilise « 2. Branche + PR » dans le générateur ci-dessous.",
       "Sur GitHub, clique sur « Compare & pull request », puis « Create pull request ».",
