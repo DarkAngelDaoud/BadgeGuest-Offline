@@ -1786,6 +1786,7 @@ function renderSync() {
   err.classList.toggle("hidden", !s.error);
 
   renderHistory();
+  renderForecast();
   renderChart();
   renderCalendar();
   renderStar();
@@ -1808,6 +1809,50 @@ function renderSync() {
   add("starstruck", d.bestRepo ? T("étoiles max ({repo})", { repo: d.bestRepo }) : T("étoiles max"), String(d.bestStars));
   add("quickdraw", T("Quickdraw repéré"), d.quickdraw ? "✓" : "✗");
   if (d.coCommits != null) add("pair_extraordinaire", T("commits co-écrits"), String(d.coCommits));
+}
+
+/* ---------- Prévision : date estimée du prochain palier de Pull Shark ----------
+   Rythme = PR fusionnées sur les 30 derniers jours (ou depuis la 1re PR si elle est plus récente, 7 jours minimum). */
+const FORECAST_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function forecastPullShark(mergedPrs, prs, now = new Date()) {
+  const q = questById("pull_shark");
+  const total = Math.max(0, Number(mergedPrs) || 0);
+  const tierIdx = q.tiers.findIndex((v) => v > total);
+  if (tierIdx < 0) return { done: true };
+  const target = q.tiers[tierIdx];
+  const t = now.getTime();
+  const dates = (Array.isArray(prs) ? prs : []).map((p) => Date.parse(p.at)).filter((d) => Number.isFinite(d) && d <= t);
+  const oldest = dates.length ? Math.min(...dates) : t;
+  const from = Math.max(t - FORECAST_DAYS * DAY_MS, oldest);
+  const days = Math.max(7, (t - from) / DAY_MS);
+  const recent = dates.filter((d) => d >= t - FORECAST_DAYS * DAY_MS).length;
+  const perDay = recent / days;
+  const remaining = target - total;
+  const out = { done: false, target, tier: tierIdx, remaining, perDay, date: null, days: null };
+  if (perDay > 0) {
+    out.days = Math.ceil(remaining / perDay);
+    out.date = new Date(t + out.days * DAY_MS);
+  }
+  return out;
+}
+
+const decimal = (n) => (LANG === "en" ? n.toFixed(1) : n.toFixed(1).replace(".", ","));
+
+function renderForecast() {
+  const el = $("forecast");
+  const d = state.sync && state.sync.data;
+  el.classList.toggle("hidden", !d);
+  if (!d) return;
+  const f = forecastPullShark(d.mergedPrs, d.prs);
+  if (f.done) { el.textContent = T("🏆 Pull Shark Or atteint : le palier maximum !"); return; }
+  const name = `Pull Shark ${f.tier ? tierName(f.tier) : ""}`.trim();
+  const head = T("📈 {name} ({target} PR) : encore {n} PR", { name, target: f.target, n: f.remaining });
+  if (!f.date) { el.textContent = head + T(". Fusionne une PR pour lancer la prévision."); return; }
+  const pace = f.perDay >= 1 ? T("≈ {n} PR/jour", { n: decimal(f.perDay) }) : T("≈ {n} PR/semaine", { n: decimal(f.perDay * 7) });
+  const when = f.days <= 1 ? T("dès demain") : T("vers le {date}", { date: formatDay(f.date.toISOString()) });
+  el.textContent = head + T(", {when} à ton rythme ({pace}).", { when, pace });
 }
 
 /* ---------- Graphique : PR fusionnées par semaine ---------- */
@@ -2743,6 +2788,6 @@ if (TEST_MODE) {
     dailyIndexFor, completeDaily, compactPrs, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
-    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync
+    applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync, forecastPullShark
   };
 }
