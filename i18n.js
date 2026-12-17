@@ -5,6 +5,14 @@
 "use strict";
 
 const I18N_EN = {
+  "🏆 Pull Shark Or atteint : le palier maximum !": "🏆 Pull Shark Gold reached: the top tier!",
+  "📈 {name} ({target} PR) : encore {n} PR": "📈 {name} ({target} PRs): {n} PRs to go",
+  ". Fusionne une PR pour lancer la prévision.": ". Merge a PR to start the forecast.",
+  "≈ {n} PR/jour": "≈ {n} PRs/day",
+  "≈ {n} PR/semaine": "≈ {n} PRs/week",
+  "dès demain": "as soon as tomorrow",
+  "vers le {date}": "around {date}",
+  ", {when} à ton rythme ({pace}).": ", {when} at your pace ({pace}).",
   "💾 Sauvegarde automatique de la semaine": "💾 Weekly automatic backup",
   "💾 Sauvegarde de la semaine téléchargée : garde-la au chaud !": "💾 This week's backup downloaded: keep it safe!",
   "Aucune sauvegarde pour l'instant : la première se fera à ton prochain geste dans l'appli.": "No backup yet: the first one will happen on your next tap in the app.",

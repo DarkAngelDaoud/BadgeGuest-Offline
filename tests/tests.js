@@ -359,6 +359,22 @@ test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => 
   equal(t.normalizeState({ completed: [], backup: { auto: false, lastAt: 'x' } }).backup, { auto: false, lastAt: null }, "sauvegarde abîmée");
 });
 
+test("Prévision : date estimée pour Pull Shark Argent", () => {
+  freshState();
+  const now = new Date("2026-12-11T12:00:00Z");
+  const prs = (n, daysAgo) => Array.from({ length: n }, (_, i) => ({ at: new Date(now.getTime() - (i % daysAgo) * 864e5).toISOString() }));
+  const f = t.forecastPullShark(68, prs(60, 30), now);
+  equal([f.target, f.tier, f.remaining, Math.round(f.perDay * 100) / 100, f.days], [128, 2, 60, 2.07, 29], "60 PR en 29 jours → ≈ 2 par jour");
+  equal(t.forecastPullShark(61, prs(61, 1), now).days, 8, "débutant : 7 jours minimum de recul");
+  equal(t.forecastPullShark(10, [], now).date, null, "aucune PR récente : pas de date");
+  equal(t.forecastPullShark(10, [], now).target, 16, "Bronze visé");
+  equal(t.forecastPullShark(2000, [], now).done, true, "Or atteint");
+  t.state.sync = { at: Date.now(), user: "x", data: { mergedPrs: 68, bestStars: 0, prs: prs(60, 30).map(() => ({ at: new Date().toISOString() })) } };
+  t.renderSync();
+  assert(!$("forecast").classList.contains("hidden"), "prévision affichée");
+  assert($("forecast").textContent.includes("Pull Shark Argent (128 PR)"), $("forecast").textContent);
+});
+
 /* ---------- Lancement ---------- */
 async function run() {
   await loadApp();
