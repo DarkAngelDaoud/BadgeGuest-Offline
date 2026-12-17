@@ -30,7 +30,7 @@ Pas besoin d'installer quoi que ce soit d'autre. Tu peux aussi simplement double
    git switch -c fix/faute-readme
    ```
 3. Fais ta modification, puis vérifie-la dans le navigateur (sur mobile aussi si possible) et ouvre `tests.html` : tous les tests doivent être ✅. Ils tournent aussi automatiquement sur chaque pull request.
-4. Si tu modifies un fichier de l'appli (`index.html`, `style.css`, `app.js`, `badges.js`…), **augmente le numéro du cache** dans `sw.js` (ex. `badgequest-v4` → `badgequest-v5`), sinon les utilisateurs garderont l'ancienne version hors ligne.
+4. Si tu modifies un fichier de l'appli (`index.html`, `style.css`, un fichier de `js/`, `badges.js`…), **augmente le numéro du cache** dans `sw.js` (ex. `badgequest-v4` → `badgequest-v5`), sinon les utilisateurs garderont l'ancienne version hors ligne.
 5. Fais un commit avec un message court et clair :
    ```bash
    git commit -m "fix: corrige une faute dans le README"

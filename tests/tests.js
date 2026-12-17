@@ -40,7 +40,7 @@ function freshState() {
 
 test("La page se charge sans erreur JavaScript", () => {
   equal(pageErrors, [], "erreurs");
-  assert(typeof t.init === "function", "app.js n'est pas chargé");
+  assert(typeof t.init === "function", "le code de l'appli (js/) n'est pas chargé");
 });
 
 test("Les 7 badges s'affichent sur l'accueil", () => {
@@ -150,7 +150,9 @@ test("Anglais : le bouton FR / EN change toute la page", () => {
 });
 
 test("Anglais : chaque texte du code a sa traduction", async () => {
-  const src = await (await fetch("app.js", { cache: "no-store" })).text();
+  const files = [...w.document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src")).filter((f) => f.startsWith("js/"));
+  assert(files.length >= 10, `fichiers de code trouvés : ${files.length}`);
+  const src = (await Promise.all(files.map(async (f) => (await fetch(f, { cache: "no-store" })).text()))).join("\n");
   const dict = t.I18N_EN;
   const keys = [...src.matchAll(/\bT\("((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
   assert(keys.length > 100, `trop peu de textes trouvés (${keys.length})`);
@@ -399,6 +401,20 @@ test("Hors ligne : message clair, synchro en attente puis relancée au retour d'
   } finally {
     w.fetch = realFetch;
   }
+});
+
+test("Code découpé : chaque fichier js/ est petit, chargé et en cache", async () => {
+  const files = [...w.document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"));
+  equal(files.slice(0, 2), ["i18n.js", "badges.js"], "traduction et logos d'abord");
+  equal(files[files.length - 1], "js/demarrage.js", "démarrage en dernier");
+  assert(!files.includes("app.js"), "l'ancien app.js ne doit plus être chargé");
+  for (const f of files.filter((x) => x.startsWith("js/"))) {
+    const r = await fetch(f, { cache: "no-store" });
+    assert(r.ok, `fichier manquant : ${f}`);
+    const lines = (await r.text()).split("\n").length;
+    assert(lines < 700, `${f} est trop long (${lines} lignes)`);
+  }
+  assert(t.state && Array.isArray(t.state.completed), "état chargé au démarrage");
 });
 
 /* ---------- Lancement ---------- */
