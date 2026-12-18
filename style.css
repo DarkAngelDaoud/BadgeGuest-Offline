@@ -569,7 +569,7 @@ button.secondary, .button.secondary {
   color: var(--text);
 }
 button.secondary:hover, .button.secondary:hover { background: var(--btn-2-hover); filter: none; }
-button.secondary.active { border-color: var(--accent-hover); color: var(--accent-hover); }
+button.secondary.active { border-color: var(--accent-hover); color: color-mix(in srgb, var(--accent-hover) 35%, var(--text)); }
 
 button.danger { background: color-mix(in srgb, var(--danger) 14%, var(--card)); border-color: var(--danger); color: var(--danger); }
 
@@ -706,10 +706,8 @@ input[type="time"] {
 
 .state-pill { font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 1px 8px; text-transform: uppercase; letter-spacing: 0.03em; }
 .state-pill.todo { background: var(--track); color: var(--muted); }
-.state-pill.progress { background: color-mix(in srgb, var(--c2) 20%, transparent); color: var(--c2); }
+.state-pill.progress { background: color-mix(in srgb, var(--c2) 20%, transparent); color: color-mix(in srgb, var(--c2) 35%, var(--text)); }
 .state-pill.done { background: linear-gradient(135deg, var(--c1), var(--c2)); color: #fff; }
-:root[data-theme="dark"] .state-pill.progress { color: var(--c1); }
-@media (prefers-color-scheme: dark) { :root[data-theme="auto"] .state-pill.progress { color: var(--c1); } }
 
 .done-toggle {
   display: flex;
@@ -734,16 +732,17 @@ input[type="time"] {
   background: var(--track);
   color: var(--muted);
 }
-.tag.xp { color: var(--warning); }
-.tag.solo { color: var(--green); }
-.tag.ext { color: #a78bfa; }
+.tag.xp { color: color-mix(in srgb, var(--warning) 75%, var(--text)); }
+.tag.solo { color: color-mix(in srgb, var(--green) 75%, var(--text)); }
+.tag.ext { color: color-mix(in srgb, #8b5cf6 45%, var(--text)); }
 .tag.paid { color: var(--danger); }
 
 /* Paliers : médailles */
 .tiers { margin-top: 10px; display: grid; gap: 8px; }
 .medals { display: flex; gap: 10px; flex-wrap: wrap; }
-.medal { display: grid; justify-items: center; gap: 2px; opacity: 0.45; filter: grayscale(1); transition: opacity 0.3s, filter 0.3s; }
-.medal.on { opacity: 1; filter: none; }
+.medal { display: grid; justify-items: center; gap: 2px; }
+.medal .medal-disc { opacity: 0.45; filter: grayscale(1); transition: opacity 0.3s, filter 0.3s; }
+.medal.on .medal-disc { opacity: 1; filter: none; }
 .medal small { font-size: 0.66rem; color: var(--muted); font-weight: 700; }
 .medal-disc {
   width: 34px;

@@ -154,7 +154,8 @@ function renderHistory() {
   more.textContent = historyExpanded ? T("Afficher moins") : T("Afficher plus ({n})", { n: Math.min(prs.length, 30) });
   more.setAttribute("aria-expanded", String(historyExpanded));
   const total = s.data.mergedPrs || prs.length;
-  info.textContent = T(total > 1 ? "{n} PR fusionnées au total" : "{n} PR fusionnée au total", { n: total }) + (s.user ? T(" pour {user}", { user: s.user }) : "");
+  info.textContent = T(total > 1 ? "{n} PR fusionnées au total" : "{n} PR fusionnée au total", { n: total }) + (s.user ? T(" pour {user}", { user: s.user }) : "")
+    + (total > 100 ? T(" (liste et graphiques : les 100 plus récentes)") : "");
 }
 
 /* Où en est chaque badge : 0 = pas obtenu, 1 = obtenu (ou palier de base), 2+ = Bronze, Argent, Or. */

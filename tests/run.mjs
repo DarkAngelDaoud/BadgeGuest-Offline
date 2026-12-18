@@ -41,6 +41,44 @@ await page.route(/api\.github\.com/, (route) => route.abort());
 await page.goto(`http://localhost:${port}/tests.html`);
 await page.waitForFunction(() => window.TEST_RESULTS, null, { timeout: 60000 });
 const results = await page.evaluate(() => window.TEST_RESULTS);
+/* Clavier : de vraies touches, dans l'appli normale. Safari ne parcourt pas tous les boutons avec Tab : on l'ignore. */
+if (browserName !== "webkit") {
+  const name = "Clavier : focus visible, fenêtre et menu utilisables sans souris";
+  const app = await browser.newPage(options);
+  await app.route(/api\.github\.com/, (route) => route.abort());
+  try {
+    await app.goto(`http://localhost:${port}/index.html`);
+    await app.waitForTimeout(400);
+    const seen = new Set();
+    for (let i = 0; i < 25; i++) {
+      await app.keyboard.press("Tab");
+      const f = await app.evaluate(() => {
+        const e = document.activeElement, s = getComputedStyle(e);
+        return { id: e.id || e.className || e.tagName, body: e === document.body, ring: (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== "none" || !!e.closest("label") };
+      });
+      if (f.body) throw new Error(`focus perdu à l'étape ${i + 1}`);
+      if (!f.ring) throw new Error(`focus invisible sur ${f.id}`);
+      seen.add(f.id);
+    }
+    if (seen.size < 8) throw new Error("le focus n'avance pas");
+    await app.focus("#theme-btn");
+    await app.keyboard.press("Enter");
+    if (!(await app.isVisible("#theme-menu"))) throw new Error("menu des thèmes fermé");
+    await app.keyboard.press("Escape");
+    if (await app.isVisible("#theme-menu")) throw new Error("Échap ne ferme pas le menu");
+    if ((await app.evaluate(() => document.activeElement.id)) !== "theme-btn") throw new Error("focus non rendu au bouton");
+    await app.setInputFiles("#import-file", { name: "a.json", mimeType: "application/json", buffer: Buffer.from('{"completed":[]}') });
+    await app.waitForSelector("#import-dialog[open]");
+    for (let i = 0; i < 4; i++) {
+      await app.keyboard.press("Tab");
+      if (!(await app.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("#import-dialog")))) throw new Error("le focus sort de la fenêtre");
+    }
+    await app.keyboard.press("Escape");
+    if (await app.isVisible("#import-dialog")) throw new Error("Échap ne ferme pas la fenêtre");
+    results.push({ name, ok: true });
+  } catch (e) { results.push({ name, ok: false, error: e.message }); }
+  await app.close();
+}
 for (const r of results) console.log(`${r.ok ? "✅" : "❌"} ${r.name}${r.ok ? "" : `\n   ${r.error}`}`);
 const failed = results.filter((r) => !r.ok).length;
 console.log(failed ? `\n${failed} test(s) en échec sur ${results.length}` : `\n${results.length} tests réussis`);
