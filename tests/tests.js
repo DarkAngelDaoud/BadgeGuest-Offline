@@ -346,6 +346,19 @@ test("Pair Extraordinaire : seuls les co-auteurs humains comptent", () => {
   equal(t.countHumanCoCommits(undefined), 0, "réponse vide");
 });
 
+test("Thème de fête : dates, choix et retour au thème habituel", async () => {
+  freshState();
+  const at = (s) => t.feteFor(new Date(s));
+  equal([at("2026-12-16T23:59"), at("2026-12-24T12:00"), at("2026-12-25T00:01"), at("2027-01-01T00:01"), at("2027-01-10T23:59"), at("2027-01-11T00:01")], [null, "neige", "zellige", "feux", "feux", null], "décor selon la date");
+  const root = $("fetev").ownerDocument.documentElement;
+  t.applyFete(new Date("2026-12-26T10:00")); equal(root.dataset.fete, "zellige", "décor posé");
+  $("fete-on").checked = false; $("fete-on").dispatchEvent(new Event("change"));
+  t.applyFete(new Date("2026-12-26T10:00")); equal(root.dataset.fete, undefined, "décor coupé par le réglage");
+  localStorage.removeItem("badgequest-fete");
+  t.applyFete(new Date("2027-01-11T10:00")); equal(root.dataset.fete, undefined, "retour au thème habituel");
+  assert($("fete-choix").classList.contains("hidden"), "réglage masqué hors des fêtes");
+});
+
 test("Alerte nouveau badge : la synchro signale les paliers franchis", () => {
   freshState();
   const data = (n) => ({ mergedPrs: n, bestStars: 0, bestRepo: "", prs: [], quickdraw: false, coCommits: 0 });

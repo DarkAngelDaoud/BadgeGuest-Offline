@@ -119,7 +119,25 @@ function applyTheme() {
   btn.setAttribute("aria-label", T("{label}. Changer de thème", { label }));
   const key = state.theme === "auto" ? (systemIsLight() ? "light" : "dark") : state.theme;
   document.querySelector('meta[name="theme-color"]').setAttribute("content", THEME_COLOR[key]);
+  applyFete();
   renderThemeMenu();
+}
+
+/* Thème de fête : choisi par la date de l'appareil, puis retour automatique au thème habituel. */
+const FETES = [["neige", "2026-12-17", "2026-12-24"], ["zellige", "2026-12-25", "2026-12-31"], ["feux", "2027-01-01", "2027-01-10"]];
+const FETE_KEY = "badgequest-fete";
+function feteFor(d) {
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const f = FETES.find((x) => day >= x[1] && day <= x[2]);
+  return f ? f[0] : null;
+}
+function feteOn() { try { return localStorage.getItem(FETE_KEY) !== "0"; } catch (e) { return true; } }
+function applyFete(now = new Date()) {
+  const day = feteFor(now), key = feteOn() ? day : null;
+  if (key) document.documentElement.dataset.fete = key; else delete document.documentElement.dataset.fete;
+  $("fetev").textContent = key ? T(key === "feux" ? "Bonne année 2027" : "Bonnes fêtes de fin d'année") : "";
+  $("fete-choix").classList.toggle("hidden", !day);
+  $("fete-on").checked = feteOn();
 }
 
 function renderThemeMenu() {
@@ -170,9 +188,12 @@ function toggleThemeMenu(open) {
 }
 
 function setupTheme() {
+  $("fete-on").addEventListener("change", (e) => { try { localStorage.setItem(FETE_KEY, e.target.checked ? "1" : "0"); } catch (err) { /* stockage bloqué */ } applyFete(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) applyFete(); });
   $("theme-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleThemeMenu(); });
   $("theme-close-btn").addEventListener("click", () => { toggleThemeMenu(false); $("theme-btn").focus(); });
   document.addEventListener("click", (e) => {
+    if (e.target.closest("a[download]")) return; // téléchargement lancé par l'appli (sauvegarde auto), pas un geste de l'utilisateur
     if (!$("theme-menu").classList.contains("hidden") && !e.target.closest("#theme-menu")) toggleThemeMenu(false);
   });
   document.addEventListener("keydown", (e) => {
