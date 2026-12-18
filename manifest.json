@@ -70,5 +70,41 @@
         }
       ]
     }
+  ],
+  "dir": "ltr",
+  "categories": [
+    "developer",
+    "productivity",
+    "education"
+  ],
+  "screenshots": [
+    {
+      "src": "docs/installation-accueil.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Mes badges et le prochain objectif"
+    },
+    {
+      "src": "docs/installation-chrono.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Chrono de quête"
+    },
+    {
+      "src": "docs/installation-parcours.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Parcours des badges, étape par étape"
+    },
+    {
+      "src": "docs/installation-ordinateur.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "BadgeQuest sur ordinateur"
+    }
   ]
 }

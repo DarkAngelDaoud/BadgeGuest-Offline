@@ -209,6 +209,16 @@ test("Raccourcis : le manifeste les déclare et l'appli les reconnaît", async (
   t.resetCountdown();
 });
 
+test("Fiche d'installation : identifiant inchangé et captures présentes", async () => {
+  const m = await (await fetch("manifest.json", { cache: "no-store" })).json();
+  equal(m.id, "./", "identifiant de l'appli");
+  assert(m.screenshots.some((x) => x.form_factor === "wide") && m.screenshots.some((x) => x.form_factor === "narrow"), "captures téléphone et ordinateur");
+  for (const x of m.screenshots) {
+    const img = new Image(); img.src = x.src; await img.decode();
+    equal(`${img.naturalWidth}x${img.naturalHeight}`, x.sizes, x.src);
+  }
+});
+
 test("Thèmes : les 6 palettes s'appliquent et le choix est retenu", () => {
   freshState();
   $("theme-btn").click();
