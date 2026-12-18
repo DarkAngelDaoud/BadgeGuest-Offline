@@ -49,6 +49,27 @@ function saveState() {
   return ok;
 }
 
+/* Deux onglets ouverts : chacun reprend aussitôt ce que l'autre vient d'enregistrer, au lieu de l'écraser. */
+function adoptSaved(raw) {
+  if (!raw || saveBlocked || raw === JSON.stringify(state)) return false;
+  let next;
+  try {
+    const data = JSON.parse(raw);
+    if (!isObj(data)) return false;
+    next = normalizeState(data);
+  } catch (e) { return false; }
+  clearInterval(timerInterval);
+  timerInterval = null;
+  state = next;
+  renderAll();
+  if (state.timer && secondsLeft() > 0) resumeTimerAfterLoad();
+  return true;
+}
+
+function readSaved() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+}
+
 /* Bandeau affiché tant que rien ne s'enregistre ; il disparaît au premier enregistrement réussi. */
 function renderSaveAlert() {
   $("save-alert").classList.toggle("hidden", !saveFailed);
@@ -74,6 +95,9 @@ function downloadUnreadable() {
 }
 
 function setupStorage() {
+  window.addEventListener("storage", (e) => { if (e.key === STORAGE_KEY) adoptSaved(e.newValue); });
+  // Page gardée en mémoire puis rouverte : elle n'a pas reçu les messages entre-temps.
+  window.addEventListener("pageshow", (e) => { if (e.persisted) adoptSaved(readSaved()); });
   $("save-alert-export").addEventListener("click", () => exportJson());
   $("save-alert-retry").addEventListener("click", () => { if (saveState()) toast(T("✅ Enregistrement réussi")); else toast(T("Toujours impossible d'enregistrer ici."), true); });
   renderSaveAlert();
