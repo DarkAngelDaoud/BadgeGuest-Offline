@@ -1135,3 +1135,11 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-se
 .compare td { font-weight: 700; }
 .rescue-row { align-items: center; gap: 10px; flex-wrap: wrap; }
 .rescue-row.hidden { display: none; }
+
+/* ----- Stockage de l'appareil : contenu abîmé ----- */
+.storage-alert { border: 2px solid var(--danger); background: var(--card); color: var(--text); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.storage-alert.hidden { display: none; }
+.storage-alert p { margin: 6px 0 10px; }
+.storage-alert .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.compare thead th { overflow-wrap: normal; font-size: 0.85rem; }
+.storage-alert a.button { text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; }

@@ -6,7 +6,8 @@ L'ancien `app.js` (2 800 lignes) est découpé en petits fichiers, chargés **da
 | Fichier | Contenu |
 | --- | --- |
 | `donnees.js` | constantes, missions du jour, quêtes (règles des badges) |
-| `etat.js` | état sauvegardé (localStorage), petits outils communs |
+| `etat.js` | état par défaut, nettoyage d'une sauvegarde, petits outils communs |
+| `stockage.js` | lecture et écriture sur l'appareil, contenu abîmé mis de côté |
 | `alertes.js` | son, vibration, écran allumé, notifications |
 | `quetes.js` | progression, rendu de l'accueil et des cartes, célébrations |
 | `chrono.js` | chrono de quête |
