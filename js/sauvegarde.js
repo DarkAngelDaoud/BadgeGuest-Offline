@@ -19,7 +19,7 @@ function exportJson(auto = false) {
   saveState();
   renderLog();
   renderBackup();
-  toast(auto ? T("💾 Sauvegarde de la semaine téléchargée : garde-la au chaud !") : T("💾 Sauvegarde téléchargée"));
+  toast(auto ? T("💾 Sauvegarde de la semaine lancée : vérifie tes téléchargements") : T("💾 Sauvegarde lancée : vérifie tes téléchargements"));
 }
 
 /* ---------- Sauvegarde automatique chaque semaine ----------
@@ -54,7 +54,7 @@ function renderBackup() {
   const day = (ms) => formatDay(new Date(ms).toISOString());
   renderRescue();
   if (!b.lastAt) el.textContent = b.auto ? T("Aucune sauvegarde pour l'instant : la première se fera à ton prochain geste dans l'appli.") : T("Aucune sauvegarde pour l'instant.");
-  else el.textContent = T("Dernière sauvegarde : {date}", { date: day(b.lastAt) }) + (b.auto ? T(" • prochaine vers le {date}", { date: day(b.lastAt + BACKUP_EVERY_MS) }) : "");
+  else el.textContent = T("Dernier export lancé le {date}", { date: day(b.lastAt) }) + (b.auto ? T(" • prochaine vers le {date}", { date: day(b.lastAt + BACKUP_EVERY_MS) }) : "");
 }
 
 function setupBackup() {

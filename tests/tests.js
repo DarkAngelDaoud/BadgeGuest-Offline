@@ -389,7 +389,7 @@ test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => 
     t.state.backup.auto = false;
     equal(t.autoBackupIfDue(Date.now() + 20 * day), false, "réglage coupé");
     equal(exports, 2, "nombre de téléchargements");
-    assert($("backup-status").textContent.startsWith("Dernière sauvegarde"), $("backup-status").textContent);
+    assert($("backup-status").textContent.startsWith("Dernier export"), $("backup-status").textContent);
   } finally {
     t.exportJson = realExport;
   }
@@ -525,6 +525,42 @@ test("Changement de pseudo : les badges de l'ancien compte ne suivent pas sans a
     equal(t.accountChanged(), false, "majuscules ignorées");
   } finally { w.fetch = real; w.localStorage.removeItem(t.RESCUE_KEY); }
   freshState();
+});
+
+test("Accessibilité : contraste suffisant (WCAG AA) dans chaque thème", async () => {
+  const rgba = (c) => { const m = c.match(/[\d.]+/g).map(Number); const k = /^color\(srgb/.test(c) ? 255 : 1; return [m[0] * k, m[1] * k, m[2] * k, m[3] == null ? 1 : m[3]]; };
+  const over = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  const lum = (c) => { const [r, g, b] = c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const weak = new Set();
+  for (const theme of ["light", "dark", "neon", "pastel", "deep"]) {
+    freshState();
+    t.state.completed = ["yolo"]; t.state.counts.pull_shark = 20; t.state.theme = theme; t.state.user = "bob"; t.state.log = [{ t: Date.now(), text: "note" }];
+    t.renderAll();
+    w.document.querySelectorAll("details").forEach((d) => { d.open = true; });
+    $("timer-box").classList.remove("flash");
+    await sleep(500); // fin des transitions de couleur
+    for (const el of w.document.querySelectorAll("main *")) {
+      if (!el.getClientRects().length || el.disabled || el.closest(".sr-only")) continue;
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\d]/u.test(n.textContent))) continue;
+      const layers = []; let node = el, alpha = 1, image = false;
+      while (node) {
+        const s = w.getComputedStyle(node); alpha *= Number(s.opacity);
+        if (s.backgroundImage !== "none") { image = true; break; } // dégradé ou image : non mesurable ici
+        const c = rgba(s.backgroundColor); layers.push(c);
+        if (c[3] === 1) break;
+        node = node.parentElement;
+      }
+      if (image) continue;
+      const bg = layers.reverse().reduce((acc, l) => over(l, acc), [255, 255, 255, 1]);
+      const st = w.getComputedStyle(el), fg = rgba(st.color); fg[3] *= alpha;
+      const a = lum(over(fg, bg)), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      const size = parseFloat(st.fontSize), large = size >= 24 || (size >= 18.66 && Number(st.fontWeight) >= 700);
+      if (ratio < (large ? 3 : 4.5) - 0.01) weak.add(`${theme} ${el.id || el.className || el.tagName} ${ratio.toFixed(2)}`);
+    }
+  }
+  w.document.querySelectorAll("details").forEach((d) => { d.open = false; });
+  freshState();
+  equal([...weak], [], "textes trop pâles");
 });
 
 test("Prévision : date estimée pour Pull Shark Argent", () => {
