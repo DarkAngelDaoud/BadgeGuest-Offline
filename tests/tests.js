@@ -471,6 +471,20 @@ test("Stockage plein : avertissement visible, puis retour à la normale", () => 
   equal(t.saveFailed, false, "état normal");
 });
 
+test("Premier lancement : aucun pseudo, aucune requête, aucun badge d'un autre", async () => {
+  freshState();
+  equal([t.state.user, $("sync-user").value, t.state.completed], ["", "", []], "départ vide");
+  assert(!$("sync-invite").classList.contains("hidden"), "invitation affichée");
+  const real = w.fetch; let calls = 0; w.fetch = () => { calls++; return Promise.reject(new Error("réseau")); };
+  try { await t.syncGithub(false); await t.syncGithub(true); } finally { w.fetch = real; }
+  equal([calls, t.state.sync], [0, null], "aucune lecture de GitHub sans pseudo");
+  equal(t.normalizeState({ completed: [], user: "alice" }).user, "alice", "pseudo existant gardé");
+  $("sync-user").value = "alice"; $("sync-user").dispatchEvent(new Event("input"));
+  equal(t.state.user, "alice", "pseudo enregistré");
+  assert($("sync-invite").classList.contains("hidden"), "invitation retirée");
+  freshState();
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");
@@ -488,7 +502,7 @@ test("Prévision : date estimée pour Pull Shark Argent", () => {
 });
 
 test("Hors ligne : message clair, synchro en attente puis relancée au retour d'Internet", async () => {
-  freshState();
+  freshState(); t.state.user = "alice";
   w.dispatchEvent(new w.Event("offline"));
   assert(!t.isOnline(), "devrait se savoir hors ligne");
   await t.syncGithub(true);
