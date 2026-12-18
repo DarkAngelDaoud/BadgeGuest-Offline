@@ -61,7 +61,7 @@ async function drawShareCard() {
   const chip = T("{name} • Niv. {level}", { name: lvlName, level });
   const cw = ctx.measureText(chip).width + 56;
   const grad = ctx.createLinearGradient(72, 0, 72 + cw, 0);
-  grad.addColorStop(0, "#7c3aed"); grad.addColorStop(1, "#2563eb");
+  grad.addColorStop(0, "#0B6B3E"); grad.addColorStop(1, "#0B6B3E");
   ctx.fillStyle = grad;
   roundRect(ctx, 72, 236, cw, 72, 36); ctx.fill();
   ctx.fillStyle = "#fff";

@@ -93,7 +93,7 @@ if (TEST_MODE) {
     STORAGE_KEY, I18N_EN, QUESTS, DAILY_MISSIONS, init, defaultState, saveState,
     renderAll, computeXp, toggleQuest, questById, isDone, tierIndex, renderStatus,
     normalizeState, startCountdown, timerRunning, togglePause, resetCountdown,
-    dailyIndexFor, completeDaily, compactPrs, weeklyCounts, renderCommand,
+    dailyIndexFor, completeDaily, compactPrs, countHumanCoCommits, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
     applySync, newBadges, backupDue, renderBackup, autoBackupIfDue, renderSync, forecastPullShark, syncGithub, isOnline,

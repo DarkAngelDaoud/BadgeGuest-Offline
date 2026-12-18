@@ -63,8 +63,8 @@ async function fetchGithubStats(user) {
   // 5. Commits avec une ligne Co-authored-by (Pair Extraordinaire, estimation)
   let coCommits = null;
   try {
-    const co = await ghGet(`/search/commits?q=${q(`author:${user} co-authored-by`)}&per_page=1`);
-    coCommits = Number(co.total_count) || 0;
+    const co = await ghGet(`/search/commits?q=${q(`author:${user} co-authored-by`)}&per_page=100`);
+    coCommits = countHumanCoCommits(co.items);
   } catch (e) {
     if (e.kind !== "http") throw e; // recherche de commits parfois indisponible : on l'ignore
   }
@@ -78,6 +78,16 @@ async function fetchGithubStats(user) {
     projectStars,
     coCommits
   };
+}
+
+/* Compte les commits co-écrits avec une vraie personne : les assistants IA et les robots ne donnent pas le badge. */
+const NOT_HUMAN = /\[bot\]|noreply@anthropic\.com|copilot|cursoragent|@openai\.com|aider\.chat|devin-ai/i;
+function countHumanCoCommits(items) {
+  return (Array.isArray(items) ? items : []).filter((it) => {
+    const msg = String((it && it.commit && it.commit.message) || "");
+    const lines = msg.match(/^co-authored-by:.*$/gim) || [];
+    return lines.some((l) => !NOT_HUMAN.test(l));
+  }).length;
 }
 
 /* Garde l'essentiel de chaque PR (titre, lien, dépôt, date de fusion) pour l'historique. */
