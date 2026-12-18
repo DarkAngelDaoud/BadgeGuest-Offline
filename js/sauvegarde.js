@@ -52,6 +52,7 @@ function renderBackup() {
   $("backup-toggle").checked = b.auto;
   const el = $("backup-status");
   const day = (ms) => formatDay(new Date(ms).toISOString());
+  renderRescue();
   if (!b.lastAt) el.textContent = b.auto ? T("Aucune sauvegarde pour l'instant : la première se fera à ton prochain geste dans l'appli.") : T("Aucune sauvegarde pour l'instant.");
   else el.textContent = T("Dernière sauvegarde : {date}", { date: day(b.lastAt) }) + (b.auto ? T(" • prochaine vers le {date}", { date: day(b.lastAt + BACKUP_EVERY_MS) }) : "");
 }
@@ -78,26 +79,120 @@ function hasUnsafeKeys(o, d = 0) {
   return false;
 }
 
+/* Lit une sauvegarde sans toucher à l'état : renvoie l'état prêt à installer, ou lance une erreur. */
+function parseBackup(text) {
+  const data = JSON.parse(text);
+  if (!isObj(data) || hasUnsafeKeys(data) || !Array.isArray(data.completed)) throw new Error("format");
+  delete data.app;
+  delete data.exportedAt;
+  return normalizeState(data);
+}
+
+/* ---------- Copie de secours ----------
+   Gardée à part avant tout remplacement (import, réinitialisation), pour pouvoir revenir en arrière. */
+const RESCUE_KEY = `${STORAGE_KEY}_secours`;
+
+function keepRescue() {
+  try {
+    localStorage.setItem(RESCUE_KEY, JSON.stringify({ at: Date.now(), state }));
+    return true;
+  } catch (e) {
+    console.warn("Copie de secours impossible :", e);
+    return false;
+  }
+}
+
+function readRescue() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RESCUE_KEY));
+    return isObj(r) && isObj(r.state) && cleanTime(r.at) ? { at: r.at, state: normalizeState(r.state) } : null;
+  } catch (e) { return null; }
+}
+
+function renderRescue() {
+  const r = readRescue();
+  $("rescue-row").classList.toggle("hidden", !r);
+  if (r) $("rescue-text").textContent = T("Copie de secours du {date} à {time}.", { date: formatDay(new Date(r.at).toISOString()), time: nowHHMM(new Date(r.at)) });
+}
+
+/* Remplace tout l'état. La progression d'avant devient la copie de secours. */
+function installState(next, logText, message) {
+  if (!keepRescue()) { toast(T("Copie de secours impossible : rien n'a été remplacé."), true); return false; }
+  clearInterval(timerInterval);
+  state = next;
+  if (logText) addLog(logText);
+  saveState();
+  renderAll();
+  resumeTimerAfterLoad();
+  toast(message);
+  return true;
+}
+
+function undoReplace() {
+  const r = readRescue();
+  if (r) installState(r.state, null, T("↩️ Progression d'avant remise en place"));
+}
+
+/* Résumé d'un état, pour comparer avant de remplacer. */
+function summaryOf(s) {
+  const current = state;
+  state = s;
+  try {
+    return [
+      [T("Badges obtenus"), `${QUESTS.filter(isDone).length} / ${QUESTS.length}`],
+      [T("XP"), String(computeXp())],
+      [T("Lignes du journal"), String(s.log.length)],
+      [T("Pseudo GitHub"), slug(s.user) || "–"]
+    ];
+  } finally { state = current; }
+}
+
+let pendingImport = null;
+function askImport(next) {
+  pendingImport = next;
+  const before = summaryOf(state), after = summaryOf(next);
+  const body = $("import-rows");
+  body.innerHTML = "";
+  before.forEach(([label, value], i) => {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = label;
+    tr.appendChild(th);
+    [value, after[i][1]].forEach((v) => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  const dlg = $("import-dialog");
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  $("import-cancel-btn").focus();
+}
+
+function closeImport(accept) {
+  const next = pendingImport;
+  pendingImport = null;
+  const dlg = $("import-dialog");
+  if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  if (accept && next) installState(next, T("📥 Progression importée"), T("📥 Progression restaurée !"));
+}
+
+function setupImport() {
+  $("import-ok-btn").addEventListener("click", () => closeImport(true));
+  $("import-cancel-btn").addEventListener("click", () => closeImport(false));
+  $("import-dialog").addEventListener("cancel", () => { pendingImport = null; }); // touche Échap
+  $("rescue-btn").addEventListener("click", undoReplace);
+}
+
 function importJson(file) {
   if (!file) return;
   if (file.size > 1024 * 1024) { toast(T("Fichier trop gros pour une sauvegarde."), true); return; }
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      const data = JSON.parse(reader.result);
-      if (!data || typeof data !== "object" || Array.isArray(data) || hasUnsafeKeys(data) || !Array.isArray(data.completed)) throw new Error("format");
-      delete data.app;
-      delete data.exportedAt;
-      clearInterval(timerInterval);
-      state = normalizeState(data);
-      addLog(T("📥 Progression importée"));
-      saveState();
-      renderAll();
-      resumeTimerAfterLoad();
-      toast(T("📥 Progression restaurée !"));
-    } catch (e) {
+    let next;
+    try { next = parseBackup(reader.result); } catch (e) {
       toast(T("Ce fichier n'est pas une sauvegarde BadgeQuest valide."), true);
+      return;
     }
+    askImport(next);
   };
   reader.onerror = () => toast(T("Lecture du fichier impossible."), true);
   reader.readAsText(file);
@@ -114,11 +209,7 @@ function resetAll() {
   clearTimeout(resetArmed);
   resetArmed = null;
   btn.textContent = T("🗑️ Tout réinitialiser");
-  clearInterval(timerInterval);
-  state = defaultState();
-  saveState();
-  renderAll();
-  toast(T("Progression remise à zéro."));
+  installState(defaultState(), null, T("Progression remise à zéro."));
 }
 
 /* ---------- Journal ---------- */
