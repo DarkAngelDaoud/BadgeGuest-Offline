@@ -1107,3 +1107,23 @@ body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-se
 :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) #xp-fill, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) #quest-fill, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .goal-bar > div { background: #18B169; }
 :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .button.profile, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .button.profile:hover { background: var(--navy); }
 :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .next-goal { background: var(--card-2); }
+
+/* ----- Thème de fête temporaire : mêmes décors et mêmes dates que les applis KVES (thèmes auto, clair, sombre) ----- */
+.fetev { display: none; margin: 2px 0 0; grid-column: 1 / -1; max-width: 62%; font-size: 1.35rem; line-height: 1.16; font-weight: 800; letter-spacing: -0.02em; color: var(--fvo); }
+.fete-choix { display: flex; align-items: center; gap: 10px; padding: 10px 8px 4px; border-top: 1px solid var(--border); margin-top: 8px; min-height: 48px; }
+.fete-choix.hidden { display: none; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=neige]{--fbg:#BFDDF0;--ffg:#0A2A47;--fmu:#2F4C63;--ftr:rgba(5,69,113,.2);--fpr:#0B6B3E;--ftk:#B45309;--fvo:#0A2A47;--fbt:#0B6B3E;--fbf:#fff;--fsol:#F7FBFE}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=zellige]{--fbg:#07402E;--ffg:#fff;--fmu:#CFE6DB;--ftr:rgba(255,255,255,.2);--fpr:#F2C14E;--ftk:#fff;--fvo:#F9DC93;--fbt:#F2C14E;--fbf:#07321F}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=feux]{--fbg:#04304F;--ffg:#fff;--fmu:#C9DDEC;--ftr:rgba(255,255,255,.2);--fpr:#3DD68C;--ftk:#FFD27A;--fvo:#FFD27A;--fbt:#FFD27A;--fbf:#04304F}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=neige][data-theme=dark]{--fbg:#12324C;--ffg:#fff;--fmu:#C9DDEC;--ftr:rgba(255,255,255,.22);--fpr:#3DD68C;--ftk:#FFD27A;--fvo:#fff;--fsol:#1D4766}
+@media (prefers-color-scheme:dark){:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=neige]:not([data-theme=light]){--fbg:#12324C;--ffg:#fff;--fmu:#C9DDEC;--ftr:rgba(255,255,255,.22);--fpr:#3DD68C;--ftk:#FFD27A;--fvo:#fff;--fsol:#1D4766}}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=neige] .hero-top{background:radial-gradient(90% 100% at 50% 100%,var(--fsol) 0 98%,transparent) center bottom/100% 14px no-repeat,url(icons/fete-neige.svg) right 22% bottom 4px/auto 100% no-repeat,var(--fbg)}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=zellige] .hero-top{background:url(icons/fete-zellige.svg) right top/auto 150% no-repeat,var(--fbg)}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete=feux] .hero-top{background:url(icons/fete-toits.svg) left bottom/auto 22px repeat-x,url(icons/fete-feux.svg) right 22% top/auto 100% no-repeat,var(--fbg)}
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] .hero-top { color: var(--ffg); display: grid; grid-template-columns: 1fr auto; padding-bottom: 36px; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] .fetev { display: block; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] :is(#status-bar, .brand h1 .muted) { color: var(--fmu); }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] .level-chip { background: var(--fbt); color: var(--fbf); }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] button.icon-btn { background: #fff; color: #0A2A47; border-color: transparent; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete] .theme-menu { color: var(--text); }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"])[data-fete="zellige"] .hero-top { background-size: 120px auto, auto; }
