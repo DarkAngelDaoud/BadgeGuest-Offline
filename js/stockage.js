@@ -34,13 +34,24 @@ function readUnreadable() {
   try { return saveBlocked ? localStorage.getItem(STORAGE_KEY) : localStorage.getItem(UNREADABLE_KEY); } catch (e) { return null; }
 }
 
+let saveFailed = false; // vrai tant que le dernier enregistrement a échoué (stockage plein ou bloqué)
+
 function saveState() {
-  if (saveBlocked) return;
+  if (saveBlocked) return false;
+  let ok = true;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
     console.warn("Impossible d'enregistrer :", e);
+    ok = false;
   }
+  if (ok === saveFailed) { saveFailed = !ok; renderSaveAlert(); }
+  return ok;
+}
+
+/* Bandeau affiché tant que rien ne s'enregistre ; il disparaît au premier enregistrement réussi. */
+function renderSaveAlert() {
+  $("save-alert").classList.toggle("hidden", !saveFailed);
 }
 
 function renderStorageAlert() {
@@ -63,6 +74,9 @@ function downloadUnreadable() {
 }
 
 function setupStorage() {
+  $("save-alert-export").addEventListener("click", () => exportJson());
+  $("save-alert-retry").addEventListener("click", () => { if (saveState()) toast(T("✅ Enregistrement réussi")); else toast(T("Toujours impossible d'enregistrer ici."), true); });
+  renderSaveAlert();
   $("unreadable-download").addEventListener("click", downloadUnreadable);
   $("unreadable-close").addEventListener("click", () => {
     if (saveBlocked) { // l'utilisateur accepte de repartir de zéro
