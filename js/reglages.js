@@ -102,7 +102,7 @@ const THEMES = [
   { id: "pastel", icon: "🌸", label: "Pastel", hint: "Clair et doux, rose et lavande" },
   { id: "deep", icon: "🌑", label: "Sombre profond", hint: "Noir pur, économise la batterie (OLED)" }
 ];
-const THEME_COLOR = { light: "#f6f7fb", dark: "#0b0f1a", neon: "#07030f", pastel: "#fbf6fb", deep: "#000000" };
+const THEME_COLOR = { light: "#EEF3F7", dark: "#0B1621", neon: "#07030f", pastel: "#fbf6fb", deep: "#000000" };
 const themeById = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
 
 function systemIsLight() {

@@ -334,6 +334,18 @@ test("Amis suivis : ajout, classement, retrait et limite de 5", async () => {
   }
 });
 
+test("Pair Extraordinaire : seuls les co-auteurs humains comptent", () => {
+  const c = (message) => ({ commit: { message } });
+  equal(t.countHumanCoCommits([
+    c("a\n\nCo-authored-by: Claude <noreply@anthropic.com>"),
+    c("b\n\nCo-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>"),
+    c("c\n\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>"),
+    c("parle de co-authored-by sans co-auteur"),
+    c("d\n\nCo-authored-by: Claude <noreply@anthropic.com>\nCo-authored-by: Sara <1+sara@users.noreply.github.com>")
+  ]), 1, "un seul commit co-écrit avec une personne");
+  equal(t.countHumanCoCommits(undefined), 0, "réponse vide");
+});
+
 test("Alerte nouveau badge : la synchro signale les paliers franchis", () => {
   freshState();
   const data = (n) => ({ mergedPrs: n, bestStars: 0, bestRepo: "", prs: [], quickdraw: false, coCommits: 0 });

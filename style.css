@@ -3,25 +3,25 @@
 /* ----- Couleurs : sombre par défaut ----- */
 :root {
   color-scheme: dark;
-  --bg: #0b0f1a;
-  --bg-glow-1: #6d28d933;
-  --bg-glow-2: #0891b233;
-  --card: #121826;
-  --card-2: #0d1220;
-  --border: #252e42;
-  --text: #e8ecf6;
-  --muted: #8d97ad;
-  --track: #222b3d;
-  --accent: #7c3aed;
-  --accent-2: #2563eb;
-  --accent-hover: #8b5cf6;
-  --green: #22c55e;
-  --blue: #7cb7ff;
-  --warning: #f5a524;
-  --danger: #fb7185;
-  --btn-2: #1b2234;
-  --btn-2-hover: #252e45;
-  --shadow: 0 10px 30px #0006;
+  --bg: #0B1621;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
+  --card: #122030;
+  --card-2: #0F1B29;
+  --border: #223447;
+  --text: #E8EEF4;
+  --muted: #9DB2C4;
+  --track: #223447;
+  --accent: #0B6B3E;
+  --accent-2: #0B6B3E;
+  --accent-hover: #0D7D49;
+  --green: #6FE0A6;
+  --blue: #6FB4E8;
+  --warning: #F5C77A;
+  --danger: #FF8A80;
+  --btn-2: #1B2B3A;
+  --btn-2-hover: #223447;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
   --radius: 18px;
   --tap: 48px; /* hauteur minimale des cibles tactiles */
 }
@@ -29,42 +29,44 @@
 /* ----- Thème clair (choisi, ou automatique si le système est clair) ----- */
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f7fb;
-  --bg-glow-1: #a78bfa40;
-  --bg-glow-2: #67e8f940;
+  --bg: #EEF3F7;
+  --bg-glow-1: transparent;
+  --bg-glow-2: transparent;
   --card: #ffffff;
-  --card-2: #f3f5fa;
-  --border: #e1e5ef;
-  --text: #161b2e;
-  --muted: #5f6880;
-  --track: #e6e9f2;
-  --accent-hover: #6d28d9;
-  --blue: #1d4ed8;
-  --warning: #b45309;
-  --danger: #be123c;
-  --btn-2: #eef1f7;
-  --btn-2-hover: #e2e7f1;
-  --shadow: 0 8px 24px #1a20401a;
+  --card-2: #F7FAFC;
+  --border: #DCE4EC;
+  --text: #13202D;
+  --muted: #4F6172;
+  --track: #DCE4EC;
+  --accent-hover: #095A34;
+  --blue: #054571;
+  --warning: #7A4A06;
+  --danger: #B3261E;
+  --btn-2: #E5EDF4;
+  --btn-2-hover: #DCE4EC;
+  --shadow: 0 1px 2px rgba(5,69,113,.08);
+  --green: #0B6B3E;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme="auto"] {
     color-scheme: light;
-    --bg: #f6f7fb;
-    --bg-glow-1: #a78bfa40;
-    --bg-glow-2: #67e8f940;
+    --bg: #EEF3F7;
+    --bg-glow-1: transparent;
+    --bg-glow-2: transparent;
     --card: #ffffff;
-    --card-2: #f3f5fa;
-    --border: #e1e5ef;
-    --text: #161b2e;
-    --muted: #5f6880;
-    --track: #e6e9f2;
-    --accent-hover: #6d28d9;
-    --blue: #1d4ed8;
-    --warning: #b45309;
-    --danger: #be123c;
-    --btn-2: #eef1f7;
-    --btn-2-hover: #e2e7f1;
-    --shadow: 0 8px 24px #1a20401a;
+    --card-2: #F7FAFC;
+    --border: #DCE4EC;
+    --text: #13202D;
+    --muted: #4F6172;
+    --track: #DCE4EC;
+    --accent-hover: #095A34;
+    --blue: #054571;
+    --warning: #7A4A06;
+    --danger: #B3261E;
+    --btn-2: #E5EDF4;
+    --btn-2-hover: #DCE4EC;
+    --shadow: 0 1px 2px rgba(5,69,113,.08);
+    --green: #0B6B3E;
   }
 }
 
@@ -450,9 +452,9 @@ a:focus-visible, summary:focus-visible, label.button:focus-within, [tabindex]:fo
 .theme-text { display: grid; line-height: 1.25; }
 .theme-text small { color: var(--muted); }
 .theme-swatch { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; border: 1px solid #8884; }
-.sw-auto { background: linear-gradient(135deg, #f6f7fb 50%, #0b0f1a 50%); }
-.sw-light { background: linear-gradient(135deg, #ffffff, #e6e9f2); }
-.sw-dark { background: linear-gradient(135deg, #121826, #7c3aed); }
+.sw-auto { background: linear-gradient(135deg, #EEF3F7 50%, #0B1621 50%); }
+.sw-light { background: linear-gradient(135deg, #EEF3F7 50%, #054571 50%); }
+.sw-dark { background: linear-gradient(135deg, #122030 50%, #0B6B3E 50%); }
 .sw-neon { background: linear-gradient(135deg, #07030f 30%, #ff2bd6 65%, #00e5ff); }
 .sw-pastel { background: linear-gradient(135deg, #fbcfe8, #ddd6fe 60%, #bae6fd); }
 .sw-deep { background: #000; }
@@ -1093,3 +1095,15 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .friend-logos { display: flex; gap: 2px; flex: none; }
 .friend-logos svg { width: 22px; height: 22px; display: block; }
 .friend-del { flex: none; width: 40px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 12px; padding: 0; }
+
+/* ----- Thème commun KVES (auto, clair, sombre), aligné sur l'accueil d'Auto Manag KVES ----- */
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) { --navy: #054571; --jauge: #3DD68C; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) #hero::before { display: none; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .hero-top { background: var(--navy); color: #fff; margin: -16px -16px 14px; padding: 16px; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) :is(#status-bar, .brand h1 .muted, .brand h1 span) { color: #C9DDEC; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .level-chip { background: #3DD68C; color: #04243F; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) button.icon-btn { background: #ffffff1f; color: #fff; border-color: #ffffff40; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) #xp-fill, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) #quest-fill, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .goal-bar > div { background: #18B169; }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .button.profile, :root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .button.profile:hover { background: var(--navy); }
+:root:is([data-theme="auto"], [data-theme="light"], [data-theme="dark"]) .next-goal { background: var(--card-2); }
