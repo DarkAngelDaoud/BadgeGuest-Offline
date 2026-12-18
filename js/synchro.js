@@ -201,10 +201,54 @@ function renderBadgeAlert() {
   $("badge-alert-text").textContent = T("Nouveau grâce à la synchro du {date} : {names}", { date: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`, names: a.items.map(badgeLabel).join(", ") });
 }
 
+/* Vrai si les chiffres enregistrés viennent d'un autre compte que le pseudo actuel. */
+function accountChanged() {
+  const s = state.sync;
+  return !!(s && s.at && s.data && slug(s.user) && slug(state.user) && slug(s.user).toLowerCase() !== slug(state.user).toLowerCase());
+}
+
+/* Nouveau compte : badges et compteurs repartent de zéro ; journal, réglages, amis et XP des sprints restent. */
+function resetForAccount() {
+  const next = normalizeState(JSON.parse(JSON.stringify(state)));
+  next.completed = [];
+  next.counts = {};
+  next.steps = {};
+  next.sync = null;
+  next.lastAlert = null;
+  return next;
+}
+
+let pendingAccount = null; // { data, user } : chiffres lus, en attente du choix
+function askAccount(data) {
+  pendingAccount = { data, user: state.user };
+  $("account-text").textContent = T("Les badges affichés viennent de {old}. Que veux-tu faire pour {user} ?", { old: slug(state.sync.user), user: slug(state.user) });
+  const dlg = $("account-dialog");
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  $("account-new-btn").focus();
+}
+
+function closeAccount(choice) {
+  const p = pendingAccount;
+  pendingAccount = null;
+  const dlg = $("account-dialog");
+  if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  if (!p || !choice || p.user !== state.user) { renderSync(); return; }
+  if (choice === "new" && !installState(resetForAccount(), T("👤 Nouveau compte GitHub : {user}", { user: slug(p.user) }), T("🔄 Synchronisé avec GitHub"))) return;
+  applySync(p.data);
+  renderSync();
+}
+
+function setupAccount() {
+  $("account-new-btn").addEventListener("click", () => closeAccount("new"));
+  $("account-keep-btn").addEventListener("click", () => closeAccount("keep"));
+  $("account-cancel-btn").addEventListener("click", () => closeAccount(null));
+  $("account-dialog").addEventListener("cancel", () => { pendingAccount = null; });
+}
+
 function applySync(data) {
   const before = renderStatus();
   const levelsBefore = badgeLevels();
-  const firstSync = !(state.sync && state.sync.at);
+  const firstSync = !(state.sync && state.sync.at) || accountChanged();
   const toCelebrate = [];
   const setTo = (id, value) => {
     const q = questById(id);
@@ -245,6 +289,7 @@ async function syncGithub(manual = false) {
     }
     return;
   }
+  if (!manual && accountChanged()) { renderSync(); return; } // on attend que la personne demande ce nouveau compte
   if (!isOnline()) {
     syncPending = true;
     if (manual) toast(T("📴 Hors ligne : la synchro se lancera toute seule au retour d'Internet."));
@@ -260,11 +305,13 @@ async function syncGithub(manual = false) {
   renderSync();
   try {
     const data = await fetchGithubStats(user);
-    applySync(data);
+    const ask = accountChanged();
+    if (slug(state.user) !== user) return; // pseudo modifié pendant la lecture
+    if (ask) askAccount(data); else applySync(data);
     syncPending = false;
     clearTimeout(offlineRetry.timer);
     offlineRetry = { timer: null, count: 0 };
-    if (manual) toast(T("🔄 Synchronisé avec GitHub"));
+    if (manual && !ask) toast(T("🔄 Synchronisé avec GitHub"));
   } catch (e) {
     const msg = e instanceof SyncError ? e.message : T("La synchro a échoué. Réessaie plus tard.");
     state.sync = Object.assign({}, state.sync || {}, { error: msg, errorAt: Date.now() });
@@ -330,6 +377,7 @@ function renderSync() {
   } else {
     status.textContent = T("Jamais synchronisé");
   }
+  $("sync-changed").classList.toggle("hidden", !accountChanged());
   $("sync-invite").classList.toggle("hidden", !!slug(state.user));
   const err = $("sync-error");
   err.textContent = s.error || "";

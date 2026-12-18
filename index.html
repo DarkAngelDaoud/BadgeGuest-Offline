@@ -117,6 +117,7 @@
         </div>
         <p class="offline-note hidden" id="offline-note" role="status"></p>
         <p class="small hidden" id="sync-invite">👋 Saisis ton pseudo GitHub, puis « 🔄 Synchroniser » : l'appli lit seulement tes données publiques.</p>
+        <p class="small hidden" id="sync-changed">🔁 Pseudo modifié : touche « 🔄 Synchroniser » pour lire ce compte.</p>
         <label class="sync-user">Pseudo GitHub
           <input id="sync-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. octocat" />
         </label>
@@ -337,6 +338,17 @@
       <button id="share-download-btn" type="button" class="secondary">⬇️ Télécharger l'image</button>
       <button id="share-copy-btn" type="button" class="secondary">📋 Copier le texte</button>
       <button id="share-close-btn" type="button" class="secondary">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="account-dialog" class="share-dialog" aria-labelledby="account-title">
+    <h2 id="account-title">👤 Nouveau compte GitHub</h2>
+    <p id="account-text"></p>
+    <p class="small muted">Ton journal et tes réglages restent dans les deux cas. Si tu repars de zéro, une copie de secours est gardée dans « Sauvegarde ».</p>
+    <div class="btn-grid">
+      <button id="account-new-btn" type="button">Repartir de ce compte</button>
+      <button id="account-keep-btn" type="button" class="secondary">Garder les badges cochés</button>
+      <button id="account-cancel-btn" type="button" class="secondary">Annuler</button>
     </div>
   </dialog>
 

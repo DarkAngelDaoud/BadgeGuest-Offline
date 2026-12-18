@@ -499,6 +499,34 @@ test("Deux onglets : ce que l'autre enregistre est repris, pas écrasé", () => 
   freshState();
 });
 
+test("Changement de pseudo : les badges de l'ancien compte ne suivent pas sans accord", async () => {
+  const data = (n) => ({ mergedPrs: n, prs: [], bestStars: 0, bestRepo: "", quickdraw: false, quickUrl: "", projectStars: 0, coCommits: 0 });
+  const start = () => { freshState(); t.state.user = "alice"; t.applySync(data(20)); t.state.log.unshift({ t: Date.now(), text: "souvenir" }); t.state.user = "bob"; t.saveState(); t.renderAll(); };
+  const real = w.fetch;
+  const reply = (o) => Promise.resolve({ ok: true, status: 200, headers: { get: () => null }, json: () => Promise.resolve(o) });
+  let calls = 0; w.fetch = (u) => { calls++; return reply(/\/repos\?/.test(u) ? [] : { total_count: 0, items: [], stargazers_count: 0 }); };
+  try {
+    start();
+    assert(t.accountChanged() && !$("sync-changed").classList.contains("hidden"), "changement signalé");
+    await t.syncGithub(false);
+    equal(calls, 0, "pas de synchro automatique du nouveau compte");
+    await t.syncGithub(true);
+    assert($("account-dialog").hasAttribute("open"), "question posée");
+    equal(t.state.completed, ["pull_shark"], "rien n'a changé avant la réponse");
+    t.closeAccount(null);
+    equal([t.state.completed, t.state.sync.user], [["pull_shark"], "alice"], "annulé : rien ne change");
+    await t.syncGithub(true); t.closeAccount("new");
+    equal([t.state.completed, t.state.counts.pull_shark, t.state.sync.user], [[], 0, "bob"], "nouveau compte : badges remis à zéro");
+    assert(t.state.log.some((e) => e.text === "souvenir"), "journal gardé");
+    assert(t.readRescue().state.completed.includes("pull_shark"), "copie de secours de l'ancien compte");
+    start(); await t.syncGithub(true); t.closeAccount("keep");
+    equal([t.state.completed, t.state.sync.user, t.accountChanged()], [["pull_shark"], "bob", false], "badges gardés sur demande");
+    t.state.user = "BOB";
+    equal(t.accountChanged(), false, "majuscules ignorées");
+  } finally { w.fetch = real; w.localStorage.removeItem(t.RESCUE_KEY); }
+  freshState();
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");
