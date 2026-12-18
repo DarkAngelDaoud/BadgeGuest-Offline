@@ -485,6 +485,20 @@ test("Premier lancement : aucun pseudo, aucune requête, aucun badge d'un autre"
   freshState();
 });
 
+test("Deux onglets : ce que l'autre enregistre est repris, pas écrasé", () => {
+  freshState();
+  const other = JSON.parse(JSON.stringify(t.state));
+  other.log = [{ t: Date.now(), text: "note de l'autre onglet" }]; other.completed = ["yolo"];
+  w.dispatchEvent(new w.StorageEvent("storage", { key: t.STORAGE_KEY, newValue: JSON.stringify(other) }));
+  equal([t.state.completed, t.state.log[0].text], [["yolo"], "note de l'autre onglet"], "état repris");
+  assert($("log-list").textContent.includes("note de l'autre onglet"), "affichage à jour");
+  const kept = JSON.stringify(t.state);
+  for (const bad of [null, "", "{", "5", "[]"]) equal(t.adoptSaved(bad), false, `contenu ignoré : ${bad}`);
+  w.dispatchEvent(new w.StorageEvent("storage", { key: "autre", newValue: "{}" }));
+  equal(JSON.stringify(t.state), kept, "rien d'autre ne change l'état");
+  freshState();
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");
