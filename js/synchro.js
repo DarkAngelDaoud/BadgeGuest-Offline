@@ -330,6 +330,7 @@ function renderSync() {
   } else {
     status.textContent = T("Jamais synchronisé");
   }
+  $("sync-invite").classList.toggle("hidden", !!slug(state.user));
   const err = $("sync-error");
   err.textContent = s.error || "";
   err.classList.toggle("hidden", !s.error);

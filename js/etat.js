@@ -12,7 +12,8 @@ function defaultState() {
     streak: { count: 0, lastDay: null },
     notesToday: { day: null, count: 0 },
     log: [],
-    user: "DarkAngelDaoud", repo: "badgequest-offline", branch: "feat/quest-timer", coName: "", coEmail: "",
+    user: "", // vide au premier lancement : aucune synchro avant que la personne ait saisi son pseudo
+    repo: "badgequest-offline", branch: "feat/quest-timer", coName: "", coEmail: "",
     sound: true, vibrate: true, wakeLock: true,
     steps: {},   // { idQuête: [true, false, …] } étapes cochées
     counts: {},  // { idQuête: nombre } compteur pour les paliers

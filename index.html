@@ -116,8 +116,9 @@
           <button id="sync-btn" type="button" class="small-btn">🔄 Synchroniser</button>
         </div>
         <p class="offline-note hidden" id="offline-note" role="status"></p>
+        <p class="small hidden" id="sync-invite">👋 Saisis ton pseudo GitHub, puis « 🔄 Synchroniser » : l'appli lit seulement tes données publiques.</p>
         <label class="sync-user">Pseudo GitHub
-          <input id="sync-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. DarkAngelDaoud" />
+          <input id="sync-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. octocat" />
         </label>
         <div class="badge-alert hidden" id="badge-alert" role="status">
           <span class="badge-alert-icon" aria-hidden="true">🎉</span>
@@ -245,7 +246,7 @@
       <h2 id="git-title">🧰 Générateur de commandes Git</h2>
       <div class="form-grid">
         <label>Pseudo GitHub
-          <input id="gh-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. DarkAngelDaoud" />
+          <input id="gh-user" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. octocat" />
         </label>
         <label>Nom du dépôt
           <input id="gh-repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="badgequest-offline" />
