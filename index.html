@@ -28,6 +28,14 @@
   <main class="container" id="main" tabindex="-1">
 
     <!-- ===== Accueil : badges, niveau, prochain objectif ===== -->
+    <div class="storage-alert hidden" id="save-alert" role="alert">
+      <strong>⚠️ Rien ne s'enregistre sur cet appareil</strong>
+      <p class="small">Le stockage est plein ou bloqué : ce que tu fais maintenant sera perdu à la fermeture. Exporte ta progression, puis libère de la place ou quitte la navigation privée.</p>
+      <div class="row">
+        <button id="save-alert-export" type="button" class="small-btn">⬇️ Exporter ma progression</button>
+        <button id="save-alert-retry" type="button" class="secondary small-btn">🔁 Réessayer</button>
+      </div>
+    </div>
     <div class="storage-alert hidden" id="unreadable-alert" role="alert">
       <strong>⚠️ Ta progression enregistrée est illisible</strong>
       <p class="small">Elle est abîmée, l'appli repart donc de zéro. L'ancien contenu n'est pas effacé : télécharge-le, ou importe ta dernière sauvegarde.</p>

@@ -456,6 +456,21 @@ test("Données illisibles : message visible et ancien contenu gardé", () => {
   assert($("unreadable-alert").classList.contains("hidden"), "pas de message quand tout va bien");
 });
 
+test("Stockage plein : avertissement visible, puis retour à la normale", () => {
+  freshState();
+  const proto = w.Storage.prototype, real = proto.setItem;
+  proto.setItem = () => { throw new w.DOMException("plein", "QuotaExceededError"); };
+  try {
+    equal(t.saveState(), false, "échec signalé");
+    assert(!$("save-alert").classList.contains("hidden"), "bandeau affiché");
+    $("save-alert-retry").click();
+    assert(!$("save-alert").classList.contains("hidden"), "bandeau gardé tant que ça échoue");
+  } finally { proto.setItem = real; }
+  $("save-alert-retry").click();
+  assert($("save-alert").classList.contains("hidden"), "bandeau retiré après un enregistrement réussi");
+  equal(t.saveFailed, false, "état normal");
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");
