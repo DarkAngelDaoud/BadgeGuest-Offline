@@ -120,24 +120,6 @@ function normalizeState(raw) {
   return s;
 }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalizeState(JSON.parse(raw));
-  } catch (e) {
-    console.warn("Sauvegarde locale illisible, on repart de zéro :", e);
-  }
-  return defaultState();
-}
-
-function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {
-    console.warn("Impossible d'enregistrer :", e);
-  }
-}
-
 /* ---------- Outils ---------- */
 const $ = (id) => document.getElementById(id);
 

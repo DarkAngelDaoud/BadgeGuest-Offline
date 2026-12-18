@@ -28,6 +28,15 @@
   <main class="container" id="main" tabindex="-1">
 
     <!-- ===== Accueil : badges, niveau, prochain objectif ===== -->
+    <div class="storage-alert hidden" id="unreadable-alert" role="alert">
+      <strong>⚠️ Ta progression enregistrée est illisible</strong>
+      <p class="small">Elle est abîmée, l'appli repart donc de zéro. L'ancien contenu n'est pas effacé : télécharge-le, ou importe ta dernière sauvegarde.</p>
+      <div class="row">
+        <button id="unreadable-download" type="button" class="small-btn">⬇️ Télécharger l'ancien contenu</button>
+        <a class="button secondary small-btn" href="#save-box">⬆️ Importer une sauvegarde</a>
+        <button id="unreadable-close" type="button" class="secondary small-btn">C'est compris</button>
+      </div>
+    </div>
     <section class="card" id="hero" aria-label="Accueil et progression">
       <div class="hero-top">
         <div class="brand">
@@ -361,6 +370,7 @@
   <script src="badges.js"></script>
   <script src="js/donnees.js"></script>
   <script src="js/etat.js"></script>
+  <script src="js/stockage.js"></script>
   <script src="js/alertes.js"></script>
   <script src="js/quetes.js"></script>
   <script src="js/chrono.js"></script>

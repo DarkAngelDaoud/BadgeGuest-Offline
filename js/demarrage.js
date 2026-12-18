@@ -62,6 +62,7 @@ function init() {
   setupHistory();
   setupDaily();
   setupShare();
+  setupStorage();
   setupBackup();
   setupImport();
   setupProfile();
@@ -93,7 +94,7 @@ if (TEST_MODE) {
     set exportJson(v) { exportJson = v; },
     STORAGE_KEY, I18N_EN, QUESTS, DAILY_MISSIONS, init, defaultState, saveState,
     renderAll, computeXp, toggleQuest, questById, isDone, tierIndex, renderStatus,
-    normalizeState, parseBackup, askImport, closeImport, undoReplace, readRescue, RESCUE_KEY, startCountdown, timerRunning, togglePause, resetCountdown,
+    loadState, renderStorageAlert, UNREADABLE_KEY, normalizeState, parseBackup, askImport, closeImport, undoReplace, readRescue, RESCUE_KEY, startCountdown, timerRunning, togglePause, resetCountdown,
     dailyIndexFor, completeDaily, compactPrs, countHumanCoCommits, feteFor, applyFete, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,

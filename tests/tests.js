@@ -437,6 +437,25 @@ test("Import : des champs abîmés ne provoquent plus d'erreur", () => {
   freshState();
 });
 
+test("Données illisibles : message visible et ancien contenu gardé", () => {
+  freshState();
+  const raw = '{"completed":["yolo"],"log":[{"t":1,"text":"souven';
+  for (const bad of [raw, "5", "[1]"]) {
+    w.localStorage.setItem(t.STORAGE_KEY, bad);
+    t.state = t.loadState(); t.state.lang = "fr"; t.renderStorageAlert();
+    equal(t.state.completed, [], "nouvel état");
+    assert(!$("unreadable-alert").classList.contains("hidden"), "message affiché");
+    t.saveState(); t.saveState();
+    equal(w.localStorage.getItem(t.UNREADABLE_KEY), bad, "ancien contenu intact après plusieurs enregistrements");
+  }
+  $("unreadable-close").click();
+  assert($("unreadable-alert").classList.contains("hidden"), "message fermé");
+  equal(w.localStorage.getItem(t.UNREADABLE_KEY), "[1]", "toujours gardé après fermeture");
+  w.localStorage.removeItem(t.UNREADABLE_KEY); w.localStorage.removeItem(`${t.UNREADABLE_KEY}_vu`);
+  freshState(); t.renderStorageAlert();
+  assert($("unreadable-alert").classList.contains("hidden"), "pas de message quand tout va bien");
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");

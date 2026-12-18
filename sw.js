@@ -1,5 +1,5 @@
 /* Service worker : met l'appli en cache pour qu'elle marche sans connexion. */
-const CACHE = "badgequest-v30";
+const CACHE = "badgequest-v31";
 const FILES = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const FILES = [
   "./badges.js",
   "./js/donnees.js",
   "./js/etat.js",
+  "./js/stockage.js",
   "./js/alertes.js",
   "./js/quetes.js",
   "./js/chrono.js",
