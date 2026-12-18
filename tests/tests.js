@@ -396,6 +396,47 @@ test("Sauvegarde auto : une fois par semaine, et le réglage est gardé", () => 
   equal(t.normalizeState({ completed: [], backup: { auto: false, lastAt: 'x' } }).backup, { auto: false, lastAt: null }, "sauvegarde abîmée");
 });
 
+test("Import : rien ne change sans accord, et le retour en arrière marche", () => {
+  freshState();
+  t.state.completed = ["yolo"]; t.state.bonusXp = 40; t.state.log = [{ t: Date.now(), text: "souvenir" }]; t.saveState();
+  const before = JSON.stringify(t.state);
+  for (const bad of ["", "{", "[]", "null", "5", '{"completed":1}', '{"completed":[],"__proto__":{"x":1}}']) {
+    let refused = false;
+    try { t.parseBackup(bad); } catch (e) { refused = true; }
+    assert(refused, `fichier refusé : ${bad}`);
+  }
+  equal(JSON.stringify(t.state), before, "fichier refusé : état identique");
+  t.askImport(t.parseBackup('{"completed":[]}'));
+  assert($("import-dialog").hasAttribute("open"), "fenêtre de comparaison ouverte");
+  equal($("import-rows").children.length, 4, "quatre lignes comparées");
+  t.closeImport(false);
+  equal(JSON.stringify(t.state), before, "annulé : état identique");
+  t.askImport(t.parseBackup('{"completed":[]}'));
+  t.closeImport(true);
+  equal(t.state.completed, [], "accepté : état remplacé");
+  assert(!$("rescue-row").classList.contains("hidden"), "copie de secours proposée");
+  t.undoReplace();
+  equal([t.state.completed, t.state.bonusXp, t.state.log.map((e) => e.text)], [["yolo"], 40, ["souvenir"]], "progression d'avant retrouvée");
+  w.localStorage.removeItem(t.RESCUE_KEY);
+});
+
+test("Import : des champs abîmés ne provoquent plus d'erreur", () => {
+  const junk = [null, 5, "x", [], {}, [null], { a: 1 }];
+  for (const key of Object.keys(t.defaultState())) {
+    for (const v of junk) {
+      if (key === "completed" && !Array.isArray(v)) continue;
+      freshState();
+      const s = t.parseBackup(JSON.stringify(Object.assign({ completed: [] }, { [key]: v })));
+      s.lang = "fr";
+      t.state = s;
+      try { t.renderAll(); } catch (e) { throw new Error(`${key} = ${JSON.stringify(v)} : ${e.message}`); }
+    }
+  }
+  const s = t.parseBackup(JSON.stringify({ completed: [], log: [null, { t: "x" }, { t: 1, text: "ok" }], sync: { at: 1, user: "a", data: { mergedPrs: "x", prs: [null, { url: "javascript:alert(1)", at: "2026-01-01" }] } } }));
+  equal([s.log.length, s.sync.data.prs.length, s.sync.data.mergedPrs], [1, 0, 0], "lignes abîmées retirées, liens douteux refusés");
+  freshState();
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");

@@ -282,6 +282,10 @@
         <label class="toggle"><input type="checkbox" id="backup-toggle" checked /> 🗓️ Sauvegarde automatique chaque semaine</label>
       </div>
       <p class="small muted" id="backup-status" aria-live="polite"></p>
+      <div class="row rescue-row hidden" id="rescue-row">
+        <span class="small muted" id="rescue-text"></span>
+        <button id="rescue-btn" type="button" class="secondary small-btn">↩️ Revenir à cette copie</button>
+      </div>
       <p class="small muted">Le fichier arrive dans tes téléchargements. Pour changer de téléphone : copie-le, puis « ⬆️ Importer » sur le nouveau.</p>
     </section>
 
@@ -315,6 +319,19 @@
       <button id="share-download-btn" type="button" class="secondary">⬇️ Télécharger l'image</button>
       <button id="share-copy-btn" type="button" class="secondary">📋 Copier le texte</button>
       <button id="share-close-btn" type="button" class="secondary">Fermer</button>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog" class="share-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">⬆️ Remplacer ta progression ?</h2>
+    <p class="small muted">Compare avant d'accepter. Ta progression actuelle sera gardée en copie de secours.</p>
+    <table class="compare">
+      <thead><tr><td></td><th scope="col">Maintenant</th><th scope="col">Dans le fichier</th></tr></thead>
+      <tbody id="import-rows"></tbody>
+    </table>
+    <div class="btn-grid">
+      <button id="import-cancel-btn" type="button" class="secondary">Annuler</button>
+      <button id="import-ok-btn" type="button">Remplacer</button>
     </div>
   </dialog>
 

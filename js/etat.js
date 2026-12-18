@@ -38,28 +38,75 @@ let lastCountdownBeep = null;
 let wakeLock = null;
 let deferredInstall = null;
 
+/* ---------- Nettoyage d'une sauvegarde ----------
+   Un fichier importé ou un stockage abîmé peut contenir n'importe quoi : chaque champ est ramené à un type sûr. */
+const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+const cleanText = (v, max = 200) => (typeof v === "string" || typeof v === "number" ? String(v).slice(0, max) : "");
+const cleanCount = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+const cleanTime = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 && n <= 8.64e15 ? n : 0; };
+const cleanDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : null);
+const cleanGithubUrl = (v) => (/^https:\/\/github\.com\//.test(String(v)) ? String(v) : "");
+
+/* Chiffres lus sur GitHub (synchro et amis suivis). */
+function cleanStats(d) {
+  if (!isObj(d)) return null;
+  const prs = (Array.isArray(d.prs) ? d.prs : [])
+    .filter((p) => isObj(p) && cleanGithubUrl(p.url) && Number.isFinite(Date.parse(p.at)))
+    .slice(0, 100)
+    .map((p) => ({ n: cleanCount(p.n), title: cleanText(p.title, 140), url: cleanGithubUrl(p.url), repo: cleanText(p.repo), at: String(p.at) }));
+  const out = Object.assign({}, d, { mergedPrs: cleanCount(d.mergedPrs), bestStars: cleanCount(d.bestStars), bestRepo: cleanText(d.bestRepo), prs });
+  if ("quickUrl" in d) out.quickUrl = cleanGithubUrl(d.quickUrl);
+  if ("projectStars" in d) out.projectStars = d.projectStars == null ? null : cleanCount(d.projectStars);
+  if ("coCommits" in d) out.coCommits = d.coCommits == null ? null : cleanCount(d.coCommits);
+  if ("user" in d) out.user = cleanText(d.user, 39);
+  if ("name" in d) out.name = cleanText(d.name, 80);
+  return out;
+}
+
+function cleanTimer(t) {
+  if (!isObj(t)) return null;
+  const total = cleanCount(t.total), endAt = cleanTime(t.endAt);
+  if (!total || !endAt) return null;
+  return { endAt, total, pausedLeft: t.pausedLeft == null ? null : Math.min(cleanCount(t.pausedLeft), total), label: cleanText(t.label) };
+}
+
 function normalizeState(raw) {
   const base = defaultState();
-  if (!raw || typeof raw !== "object") return base;
+  if (!isObj(raw)) return base;
   const s = Object.assign(base, raw);
-  s.completed = Array.isArray(s.completed) ? s.completed.filter((id) => QUESTS.some((q) => q.id === id)) : [];
-  s.log = Array.isArray(s.log) ? s.log.slice(0, 200) : [];
+  s.completed = Array.isArray(s.completed) ? [...new Set(s.completed)].filter((id) => QUESTS.some((q) => q.id === id)) : [];
+  s.log = (Array.isArray(s.log) ? s.log : [])
+    .filter((e) => isObj(e) && cleanTime(e.t) && cleanText(e.text))
+    .slice(0, 200)
+    .map((e) => ({ t: cleanTime(e.t), text: cleanText(e.text) }));
+  const def = defaultState();
+  ["user", "repo", "branch", "coName", "coEmail"].forEach((k) => { s[k] = typeof s[k] === "string" ? s[k].slice(0, 200) : def[k]; });
+  s.sound = s.sound !== false;
+  s.vibrate = s.vibrate !== false;
+  s.notesToday = isObj(s.notesToday) ? { day: cleanDay(s.notesToday.day), count: cleanCount(s.notesToday.count) } : def.notesToday;
+  s.timer = cleanTimer(s.timer);
   // Ancien format : streak était un nombre
   if (typeof s.streak === "number") s.streak = { count: s.streak, lastDay: todayKey() };
-  if (!s.streak || typeof s.streak !== "object") s.streak = base.streak;
-  s.steps = s.steps && typeof s.steps === "object" ? s.steps : {};
-  s.counts = s.counts && typeof s.counts === "object" ? s.counts : {};
-  Object.keys(s.counts).forEach((k) => { s.counts[k] = Math.max(0, Math.floor(Number(s.counts[k]) || 0)); });
+  s.streak = isObj(s.streak) ? { count: cleanCount(s.streak.count), lastDay: cleanDay(s.streak.lastDay) } : def.streak;
+  s.steps = isObj(s.steps) ? s.steps : {};
+  Object.keys(s.steps).forEach((k) => { if (Array.isArray(s.steps[k])) s.steps[k] = s.steps[k].slice(0, 50).map(Boolean); else delete s.steps[k]; });
+  s.counts = isObj(s.counts) ? s.counts : {};
+  Object.keys(s.counts).forEach((k) => { s.counts[k] = cleanCount(s.counts[k]); });
   if (!THEMES.some((t) => t.id === s.theme)) s.theme = "auto";
   if (!["fr", "en"].includes(s.lang)) s.lang = null;
-  s.reminder = Object.assign({ on: false, time: "19:00", lastDay: null }, typeof s.reminder === "object" ? s.reminder : {});
+  s.reminder = Object.assign({ on: false, time: "19:00", lastDay: null }, isObj(s.reminder) ? s.reminder : {});
+  s.reminder.on = s.reminder.on === true;
   if (!/^\d{2}:\d{2}$/.test(String(s.reminder.time))) s.reminder.time = "19:00";
-  if (!s.sync || typeof s.sync !== "object") s.sync = null;
+  s.sync = isObj(s.sync)
+    ? { at: cleanTime(s.sync.at) || null, user: cleanText(s.sync.user), data: cleanStats(s.sync.data), error: cleanText(s.sync.error) || null, errorAt: cleanTime(s.sync.errorAt) || null }
+    : null;
   s.friends = (Array.isArray(s.friends) ? s.friends : [])
     .filter((f) => f && typeof f.user === "string" && /^[A-Za-z0-9-]{1,39}$/.test(f.user))
     .slice(0, 5)
-    .map((f) => ({ user: f.user, data: f.data && typeof f.data === "object" ? f.data : null, at: Number(f.at) || 0, error: String(f.error || "") }));
-  if (!s.daily || typeof s.daily !== "object" || !Number.isInteger(s.daily.idx)) s.daily = null;
+    .map((f) => ({ user: f.user, data: cleanStats(f.data), at: cleanTime(f.at), error: cleanText(f.error) }));
+  s.daily = isObj(s.daily) && Number.isInteger(s.daily.idx) && cleanDay(s.daily.day)
+    ? { day: cleanDay(s.daily.day), idx: s.daily.idx, done: s.daily.done === true, swapped: s.daily.swapped === true }
+    : null;
   s.wakeLock = s.wakeLock !== false;
   s.badgeAlert = s.badgeAlert !== false;
   const bk = s.backup && typeof s.backup === "object" ? s.backup : {};
@@ -67,8 +114,8 @@ function normalizeState(raw) {
   s.lastAlert = s.lastAlert && typeof s.lastAlert === "object" && Array.isArray(s.lastAlert.items)
     ? { at: Number(s.lastAlert.at) || 0, items: s.lastAlert.items.filter((it) => it && questById(it.id)).slice(0, 7).map((it) => ({ id: it.id, tier: Math.max(0, Math.floor(Number(it.tier) || 0)) })), seen: !!s.lastAlert.seen }
     : null;
-  s.bonusXp = Number(s.bonusXp) || 0;
-  s.sprints = Number(s.sprints) || 0;
+  s.bonusXp = cleanCount(s.bonusXp);
+  s.sprints = cleanCount(s.sprints);
   s.version = SAVE_VERSION;
   return s;
 }
