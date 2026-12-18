@@ -350,6 +350,7 @@ const I18N_EN = {
   "⬇️ Télécharger l'ancien contenu": "⬇️ Download the old content",
   "⬆️ Importer une sauvegarde": "⬆️ Import a backup",
   "C'est compris": "Got it",
+  "Enregistrement impossible : rien n'a été remplacé.": "Saving failed: nothing was replaced.",
   "🔁 Pseudo modifié : touche « 🔄 Synchroniser » pour lire ce compte.": "🔁 Username changed: tap “🔄 Sync” to read this account.",
   "👤 Nouveau compte GitHub": "👤 New GitHub account",
   "👤 Nouveau compte GitHub : {user}": "👤 New GitHub account: {user}",

@@ -95,7 +95,7 @@ if (TEST_MODE) {
     set exportJson(v) { exportJson = v; },
     STORAGE_KEY, I18N_EN, QUESTS, DAILY_MISSIONS, init, defaultState, saveState,
     renderAll, computeXp, toggleQuest, questById, isDone, tierIndex, renderStatus,
-    accountChanged, closeAccount, loadState, adoptSaved, renderStorageAlert, get saveFailed() { return saveFailed; }, UNREADABLE_KEY, normalizeState, parseBackup, askImport, closeImport, undoReplace, readRescue, RESCUE_KEY, startCountdown, timerRunning, togglePause, resetCountdown,
+    get readFailed() { return readFailed; }, retryRead, installState, accountChanged, closeAccount, loadState, adoptSaved, renderStorageAlert, get saveFailed() { return saveFailed; }, UNREADABLE_KEY, normalizeState, parseBackup, askImport, closeImport, undoReplace, readRescue, RESCUE_KEY, startCountdown, timerRunning, togglePause, resetCountdown,
     dailyIndexFor, completeDaily, compactPrs, countHumanCoCommits, feteFor, applyFete, weeklyCounts, renderCommand,
     drawShareCard, runShortcut, todayKey, prsByDay, calLevel, contributionStreak,
     estimateTier, profileLink, openProfile, closeProfile, addFriend, removeFriend,
