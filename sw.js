@@ -1,5 +1,5 @@
 /* Service worker : met l'appli en cache pour qu'elle marche sans connexion. */
-const CACHE = "badgequest-v37";
+const CACHE = "badgequest-v38";
 const FILES = [
   "./",
   "./index.html",
@@ -45,22 +45,50 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-/* Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne. */
+/* Réseau d'abord (pour recevoir les mises à jour), cache si hors ligne ou si le réseau traîne.
+   La réponse tardive met quand même le cache à jour pour la prochaine fois. */
+const NETWORK_WAIT_MS = 4000;
+const SLOW_FOR_MS = 60 * 1000; // réseau trop lent une fois : le cache répond tout de suite pendant une minute
+let slowUntil = 0;
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html")))
-  );
+  event.respondWith(answer(event, req));
 });
+
+function readNetwork(req) {
+  return fetch(req).then(async (res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      const cache = await caches.open(CACHE);
+      await cache.put(req, copy).catch(() => {}); // stockage plein : on sert quand même la page
+    }
+    return res;
+  });
+}
+
+async function answer(event, req) {
+  const cached = () => caches.match(req, { ignoreSearch: true });
+  if (Date.now() < slowUntil) {
+    const hit = await cached();
+    if (hit) return hit;
+  }
+  const fromNetwork = readNetwork(req);
+  event.waitUntil(fromNetwork.catch(() => {}));
+  const late = new Promise((resolve) => setTimeout(resolve, NETWORK_WAIT_MS, "late"));
+  const quick = await Promise.race([fromNetwork.catch(() => null), late]);
+  if (quick && quick !== "late") return quick;
+  if (quick === "late") slowUntil = Date.now() + SLOW_FOR_MS;
+  const hit = await cached();
+  if (hit) return hit;
+  // Une page inconnue ouvre l'accueil ; un script ou une image absents restent une erreur, jamais du HTML à leur place.
+  if (req.mode === "navigate") {
+    const home = await caches.match("./index.html");
+    if (home) return home;
+  }
+  return fromNetwork.catch(() => Response.error());
+}
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

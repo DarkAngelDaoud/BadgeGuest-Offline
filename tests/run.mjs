@@ -10,7 +10,9 @@ import { chromium, firefox, webkit, devices } from "playwright";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
 
+let delay = 0; // simule un réseau lent
 const server = createServer(async (req, res) => {
+  if (delay) await new Promise((ok) => setTimeout(ok, delay));
   let path = decodeURIComponent(req.url.split("?")[0]);
   if (path.endsWith("/")) path += "index.html";
   const file = normalize(join(root, path));
@@ -78,6 +80,33 @@ if (browserName !== "webkit") {
     results.push({ name, ok: true });
   } catch (e) { results.push({ name, ok: false, error: e.message }); }
   await app.close();
+}
+/* Service worker réel : réseau très lent, puis coupé. Chromium suffit, la logique est la même partout. */
+if (browserName === "chromium") {
+  const name = "Réseau lent ou coupé : l'appli s'ouvre depuis le cache";
+  const ctx = await browser.newContext(options);
+  const app = await ctx.newPage();
+  await ctx.route(/api\.github\.com/, (route) => route.abort());
+  try {
+    await app.goto(`http://localhost:${port}/index.html`);
+    await app.evaluate(() => navigator.serviceWorker.ready);
+    await app.waitForFunction(() => navigator.serviceWorker.controller);
+    delay = 20000;
+    const start = Date.now();
+    await app.reload({ waitUntil: "domcontentloaded" });
+    const took = Date.now() - start;
+    if (took > 15000) throw new Error(`ouverture trop lente : ${took} ms`);
+    if ((await app.locator("#badge-shelf > *").count()) !== 7) throw new Error("badges absents sur réseau lent");
+    delay = 0;
+    await ctx.setOffline(true);
+    await app.reload();
+    if ((await app.locator("#badge-shelf > *").count()) !== 7) throw new Error("badges absents hors ligne");
+    const missing = await app.evaluate(() => fetch("js/absent.js").then((r) => r.text(), () => "erreur"));
+    if (missing !== "erreur") throw new Error("un script absent reçoit une page HTML");
+    results.push({ name, ok: true });
+  } catch (e) { results.push({ name, ok: false, error: e.message }); }
+  delay = 0;
+  await ctx.close();
 }
 for (const r of results) console.log(`${r.ok ? "✅" : "❌"} ${r.name}${r.ok ? "" : `\n   ${r.error}`}`);
 const failed = results.filter((r) => !r.ok).length;
