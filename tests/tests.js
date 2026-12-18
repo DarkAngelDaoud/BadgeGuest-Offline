@@ -563,6 +563,42 @@ test("Accessibilité : contraste suffisant (WCAG AA) dans chaque thème", async 
   equal([...weak], [], "textes trop pâles");
 });
 
+test("Écriture refusée pendant un import ou un retour en arrière : rien n'est annoncé à tort", () => {
+  freshState();
+  t.state.completed = ["yolo"]; t.saveState();
+  const proto = w.Storage.prototype, real = proto.setItem;
+  const refuse = () => { proto.setItem = function (k, v) { if (k === t.STORAGE_KEY) throw new w.DOMException("plein", "QuotaExceededError"); return real.call(this, k, v); }; };
+  try {
+    refuse();
+    equal(t.installState(t.parseBackup('{"completed":["quickdraw"]}'), null, "fait"), false, "import refusé");
+    equal(t.state.completed, ["yolo"], "progression gardée à l'écran");
+    assert($("toast").classList.contains("error") && $("toast").textContent !== "fait", "message d'échec");
+    proto.setItem = real;
+    equal(t.installState(t.parseBackup('{"completed":["quickdraw"]}'), null, "fait"), true, "import accepté");
+    refuse(); t.undoReplace();
+    equal([t.state.completed, t.readRescue().state.completed], [["quickdraw"], ["yolo"]], "retour en arrière refusé : rien ne change, copie de secours gardée");
+  } finally { proto.setItem = real; }
+  equal(JSON.parse(w.localStorage.getItem(t.STORAGE_KEY)).completed, ["quickdraw"], "stockage cohérent avec l'écran");
+  t.saveState(); w.localStorage.removeItem(t.RESCUE_KEY); freshState();
+});
+
+test("Lecture refusée au démarrage : la progression n'est pas écrasée", () => {
+  freshState();
+  t.state.completed = ["yolo"]; t.saveState();
+  const proto = w.Storage.prototype, real = proto.getItem;
+  proto.getItem = () => { throw new w.DOMException("bloqué", "SecurityError"); };
+  try {
+    t.state = t.loadState(); t.state.lang = "fr";
+    equal([t.readFailed, t.saveState(), t.retryRead()], [true, false, false], "aucune écriture");
+    assert(!$("save-alert").classList.contains("hidden"), "bandeau affiché");
+  } finally { proto.getItem = real; }
+  equal(JSON.parse(w.localStorage.getItem(t.STORAGE_KEY)).completed, ["yolo"], "progression intacte");
+  $("save-alert-retry").click();
+  equal([t.state.completed, t.readFailed], [["yolo"], false], "progression retrouvée en réessayant");
+  assert($("save-alert").classList.contains("hidden"), "bandeau retiré");
+  freshState();
+});
+
 test("Prévision : date estimée pour Pull Shark Argent", () => {
   freshState();
   const now = new Date("2026-12-11T12:00:00Z");

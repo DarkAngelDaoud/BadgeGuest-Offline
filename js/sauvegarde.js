@@ -109,6 +109,14 @@ function readRescue() {
   } catch (e) { return null; }
 }
 
+function rawRescue() {
+  try { return localStorage.getItem(RESCUE_KEY); } catch (e) { return null; }
+}
+
+function putRescue(raw) {
+  try { if (raw) localStorage.setItem(RESCUE_KEY, raw); else localStorage.removeItem(RESCUE_KEY); } catch (e) { /* stockage bloqué */ }
+}
+
 function renderRescue() {
   const r = readRescue();
   $("rescue-row").classList.toggle("hidden", !r);
@@ -117,11 +125,20 @@ function renderRescue() {
 
 /* Remplace tout l'état. La progression d'avant devient la copie de secours. */
 function installState(next, logText, message) {
+  const oldRescue = rawRescue();
   if (!keepRescue()) { toast(T("Copie de secours impossible : rien n'a été remplacé."), true); return false; }
+  const previous = state;
   clearInterval(timerInterval);
   state = next;
   if (logText) addLog(logText);
-  saveState();
+  if (!saveState()) { // rien d'enregistré : on ne fait pas croire que c'est remplacé
+    state = previous;
+    putRescue(oldRescue);
+    renderAll();
+    if (state.timer && secondsLeft() > 0) resumeTimerAfterLoad();
+    toast(T("Enregistrement impossible : rien n'a été remplacé."), true);
+    return false;
+  }
   renderAll();
   resumeTimerAfterLoad();
   toast(message);

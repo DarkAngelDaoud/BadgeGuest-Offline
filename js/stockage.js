@@ -4,11 +4,16 @@
 
 const UNREADABLE_KEY = `${STORAGE_KEY}_illisible`; // contenu abîmé, mis de côté tel quel
 const UNREADABLE_SEEN_KEY = `${UNREADABLE_KEY}_vu`;
+let readFailed = false;  // vrai si la lecture a été refusée : rien n'est écrit tant qu'elle n'a pas réussi
 let saveBlocked = false; // vrai si le contenu abîmé n'a pas pu être mis de côté : on ne l'écrase pas
 
 function loadState() {
   let raw = null;
-  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { console.warn("Stockage inaccessible :", e); }
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {
+    console.warn("Stockage inaccessible :", e);
+    readFailed = true; // peut-être une progression qu'on ne voit pas : on ne l'écrase pas
+    return defaultState();
+  }
   if (!raw) return defaultState();
   try {
     const data = JSON.parse(raw);
@@ -38,8 +43,8 @@ let saveFailed = false; // vrai tant que le dernier enregistrement a échoué (s
 
 function saveState() {
   if (saveBlocked) return false;
-  let ok = true;
-  try {
+  let ok = !readFailed;
+  if (ok) try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {
     console.warn("Impossible d'enregistrer :", e);
@@ -49,9 +54,19 @@ function saveState() {
   return ok;
 }
 
+/* Lecture refusée au démarrage : on réessaie. La progression enregistrée, si elle existe, l'emporte sur l'état vide. */
+function retryRead(atStart = false) {
+  if (!readFailed) return true;
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { return false; }
+  readFailed = false;
+  if (raw) { state = loadState(); renderAll(); renderStorageAlert(); if (!atStart) resumeTimerAfterLoad(); }
+  return true;
+}
+
 /* Deux onglets ouverts : chacun reprend aussitôt ce que l'autre vient d'enregistrer, au lieu de l'écraser. */
 function adoptSaved(raw) {
-  if (!raw || saveBlocked || raw === JSON.stringify(state)) return false;
+  if (!raw || saveBlocked || readFailed || raw === JSON.stringify(state)) return false;
   let next;
   try {
     const data = JSON.parse(raw);
@@ -99,7 +114,8 @@ function setupStorage() {
   // Page gardée en mémoire puis rouverte : elle n'a pas reçu les messages entre-temps.
   window.addEventListener("pageshow", (e) => { if (e.persisted) adoptSaved(readSaved()); });
   $("save-alert-export").addEventListener("click", () => exportJson());
-  $("save-alert-retry").addEventListener("click", () => { if (saveState()) toast(T("✅ Enregistrement réussi")); else toast(T("Toujours impossible d'enregistrer ici."), true); });
+  $("save-alert-retry").addEventListener("click", () => { if (retryRead() && saveState()) toast(T("✅ Enregistrement réussi")); else toast(T("Toujours impossible d'enregistrer ici."), true); });
+  if (!retryRead(true)) saveFailed = true; // le chrono est repris plus loin par init()
   renderSaveAlert();
   $("unreadable-download").addEventListener("click", downloadUnreadable);
   $("unreadable-close").addEventListener("click", () => {
